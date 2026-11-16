@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use independent `ts-v*` (npm) and `py-v*` (PyPI) releases; reject tags that do not match the selected package version.
 - Update build paths, documentation and local artifact commands; remove obsolete monorepo helpers.
 
+## [0.4.1+step5.authoring.20261018.5d3f2a09ed64] - 2026-10-18
+
+### Added
+
+- Isolated local candidate: opt-in strict authoring schema, generated cross-language validation and numeric interoperability bounds. Existing parsers remain unchanged. No publication or host activation is implied.
+
 ## [0.3.0] - 2026-09-08
 
 ### Added

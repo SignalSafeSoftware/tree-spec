@@ -1,5 +1,7 @@
 # TreeSpec
 
+Current source and planned customer-subdomain impact: [current-state summary](docs/current-state-summary.md).
+
 One repository owns the TreeSpec wire contract in two independently published distributions:
 
 | Folder | Distribution | Public import |

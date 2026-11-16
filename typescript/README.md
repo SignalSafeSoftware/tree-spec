@@ -1,5 +1,7 @@
 # TreeSpec — Python and TypeScript
 
+Current source and planned customer-subdomain impact: [current-state summary](../docs/current-state-summary.md).
+
 One repository owns both implementations of the TreeSpec wire contract.
 
 | Distribution | Build directory | Public API |

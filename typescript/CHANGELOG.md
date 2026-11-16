@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use independent `ts-v*` (npm) and `py-v*` (PyPI) releases; reject tags that do not match the selected package version.
 - Update build paths, documentation and local artifact commands; remove obsolete monorepo helpers.
 
+## [0.4.4+step5.authoring.20261018.5d3f2a09ed64] - 2026-10-18
+
+### Added
+
+- Isolated local candidate: opt-in strict authoring schema, generated cross-language validation and numeric interoperability bounds. Existing parsers remain unchanged. No publication or host activation is implied.
+
 ## [0.4.2] - 2026-10-09
 
 ### Changed
@@ -107,3 +113,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [Unreleased]: https://github.com/SignalSafeSoftware/tree-spec/compare/v0.4.2...HEAD
 [0.3.2]: https://github.com/SignalSafeSoftware/tree-spec/releases/tag/v0.3.2
 [0.3.1]: https://github.com/SignalSafeSoftware/tree-spec/releases/tag/v0.3.1
+
+
+## [0.4.4+step5.authoring.jsonkeys.20261018.cf16c4709b6b] - 2026-10-18 (isolated local candidate)
+
+- Reject symbol keys, non-enumerable object properties and unrepresentable array extras in strict authoring validation. Required fields cannot bypass shape validation through non-enumerable descriptors. Hostile descriptor/proxy enumeration returns a validation failure. Numeric array indices retain normal JSON serialization semantics.
+- JavaScript-only descriptor cases leave JSON fixtures, Python schema/wheel and legacy parsers unchanged. Supersedes the earlier local authoring TypeScript artifact only; no registry publication.
