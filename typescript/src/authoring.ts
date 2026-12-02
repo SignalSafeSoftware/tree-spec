@@ -1,17 +1,18 @@
+import type { NodeResponse, ResponseMatch } from "./types.js";
 /** Additive, non-normalizing authoring validation from the Python-owned schema. */
-import type { TREESPEC_WIRE_VERSION } from "./constants.js";
+import type { TREESPEC_WIRE_VERSION, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION } from "./constants.js";
 import { AUTHORING_SCHEMA } from "./authoringSchema.js";
 import type { TerminalOutcome, TreeSpecIssue, TreeSpecIssuePath } from "./types.js";
 
 export type AuthoringJsonValue = null | string | boolean | number | AuthoringJsonValue[] | { [key: string]: AuthoringJsonValue };
-export type AuthoringChoice = { id: string; label: string; render_hints?: Record<string, AuthoringJsonValue>; feedback?: AuthoringJsonValue };
-export type AuthoringNode = { type: string; prompt: string; choices: AuthoringChoice[]; render_hints?: Record<string, AuthoringJsonValue> };
+export type AuthoringChoice = { id: string; label: string; match?: ResponseMatch; render_hints?: Record<string, AuthoringJsonValue>; feedback?: AuthoringJsonValue };
+export type AuthoringNode = { type: string; prompt: string; response?: NodeResponse; next?: string; choices: AuthoringChoice[]; render_hints?: Record<string, AuthoringJsonValue> };
 export type AuthoringTransition = { from: [string, string]; to: string; outcome?: TerminalOutcome; delta?: AuthoringJsonValue; feedback?: AuthoringJsonValue; lessons_triggered?: AuthoringJsonValue };
 export type TreeSpecAuthoringDocument = {
     start_node: string;
     nodes: Record<string, AuthoringNode>;
     transitions: AuthoringTransition[];
-    wire_version?: typeof TREESPEC_WIRE_VERSION;
+    wire_version?: typeof TREESPEC_WIRE_VERSION | typeof MULTIPLE_RESPONSE_WIRE_VERSION | typeof AUTOMATIC_NODE_WIRE_VERSION;
     _meta?: Record<string, AuthoringJsonValue>;
     _ab?: AuthoringJsonValue;
 };
@@ -21,10 +22,10 @@ type Schema =
     | { readonly $ref: string }
     | { readonly anyOf: readonly Schema[] }
     | { readonly type: "null" }
-    | { readonly type: "boolean" }
+    | { readonly type: "boolean"; readonly const?: boolean }
     | { readonly type: "integer"; readonly minimum?: number; readonly maximum?: number }
     | { readonly type: "number"; readonly minimum?: number; readonly maximum?: number }
-    | { readonly type: "string"; readonly minLength?: number; readonly maxLength?: number; readonly enum?: readonly unknown[] }
+    | { readonly type: "string"; readonly const?: string; readonly minLength?: number; readonly maxLength?: number; readonly enum?: readonly unknown[] }
     | { readonly type: "array"; readonly items: Schema; readonly minItems?: number; readonly maxItems?: number }
     | { readonly type: "object"; readonly properties?: Readonly<Record<string, Schema>>; readonly required?: readonly string[]; readonly additionalProperties: false | Schema };
 const definitions: Readonly<Record<string, Schema>> = AUTHORING_SCHEMA.$defs;
@@ -65,6 +66,7 @@ function validate(schema: Schema, value: unknown, path: TreeSpecIssuePath, ances
         return schema.anyOf.some((branch) => validate(branch, value, path, ancestors).length === 0) ? [] : [issue(path)];
     }
 
+    if ("const" in schema && value !== schema.const) return [issue(path, true)];
     if (schema.type === "null") return value === null ? [] : [issue(path)];
     if (schema.type === "boolean") return typeof value === "boolean" ? [] : [issue(path)];
     if (schema.type === "number" || schema.type === "integer") return validateNumber(schema, value, path);

@@ -2,8 +2,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
 from typing import Optional
+from tree_spec.response import response_diagnostics
 from tree_spec.builder import TreeSpecBuilder
-from tree_spec.constants import END_NODE_ID
+from tree_spec.constants import END_NODE_ID, AUTOMATIC_NODE_WIRE_VERSION
 
 
 @dataclass(frozen=True)
@@ -26,11 +27,43 @@ def _tree_path(*parts: str | int) -> tuple[str | int, ...]:
     return ("tree_spec", *parts)
 
 
+def _automatic_node_issues(builder: TreeSpecBuilder, node_id: str) -> list[TreeSpecIssue]:
+    node = builder.spec.nodes[node_id]
+    entries: list[tuple[str, str | None]] = []
+    if builder.spec.wire_version != AUTOMATIC_NODE_WIRE_VERSION:
+        entries.append(("Automatic nodes require wire_version 3.", None))
+    if node.choices:
+        entries.append(("Automatic nodes cannot have choices.", "choices"))
+    if node.response is not None and node.response["type"] == "multiple":
+        entries.append(("Automatic nodes cannot request a response.", "response"))
+    if not node.next or node.next not in builder.spec.nodes:
+        entries.append(("Select an existing next node.", "next"))
+    return [
+        TreeSpecIssue(
+            level="error",
+            code="invalid_automatic_node",
+            message=message,
+            node_id=node_id,
+            path=_tree_path("nodes", node_id, *([field] if field else [])),
+        )
+        for message, field in entries
+    ]
+
+
 def _build_node_issues(builder: TreeSpecBuilder) -> list[TreeSpecIssue]:
     issues: list[TreeSpecIssue] = []
     for node_id, node in builder.spec.nodes.items():
         node_path = _tree_path("nodes", node_id)
-        if not node.choices:
+        issues.extend(
+            TreeSpecIssue(
+                level="error", code="invalid_response_rule", message=message,
+                node_id=node_id, path=(*node_path, *tail),
+            )
+            for message, tail in response_diagnostics(node)
+        )
+        if node.type == "node":
+            issues.extend(_automatic_node_issues(builder, node_id))
+        if not node.choices and node.type != "node":
             issues.append(
                 TreeSpecIssue(
                     level="error",
@@ -156,6 +189,8 @@ def _collect_reachable_nodes(
         current = builder.spec.nodes.get(node_id)
         if current is None:
             continue
+        if current.type == "node" and current.next is not None and current.next in builder.spec.nodes:
+            stack.append(current.next)
         for choice in current.choices:
             next_node = trans_map.get((node_id, choice.id))
             if not next_node or next_node == END_NODE_ID or next_node in reachable:
@@ -193,6 +228,10 @@ def _find_no_terminal_path_issues(
             reverse.setdefault(END_NODE_ID, set()).add(from_node)
         elif to_node in builder.spec.nodes:
             reverse.setdefault(to_node, set()).add(from_node)
+
+    for node_id, node in builder.spec.nodes.items():
+        if node.type == "node" and node.next is not None and node.next in builder.spec.nodes:
+            reverse.setdefault(node.next, set()).add(node_id)
 
     can_reach_end: set[str] = set()
     pending = list(reverse.get(END_NODE_ID, set()))

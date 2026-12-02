@@ -1,3 +1,7 @@
+# tree-spec 0.4.7 — 2026-12-02
+
+Add versioned multiple-choice response matching and automatic display-node Next links, with mirrored TypeScript/Python parsing, linting, compilation and fixtures.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

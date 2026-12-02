@@ -51,13 +51,13 @@ describe("lintTreeSpecWire", () => {
             start_node: "a",
             nodes: {},
             transitions: [],
-            wire_version: 2,
+            wire_version: 4,
         });
 
         expect(invalidType[0]?.message).toContain(
             "wire_version must be an integer",
         );
-        expect(unsupported[0]?.message).toContain("Unsupported wire_version 2");
+        expect(unsupported[0]?.message).toContain("Unsupported wire_version 4");
     });
 
     it("treats legacy END as terminal and exposes the shape guard", () => {

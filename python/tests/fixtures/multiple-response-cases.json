@@ -1,0 +1,918 @@
+[
+  {
+    "name": "valid",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "4",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": []
+  },
+  {
+    "name": "unknown-option",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "missing"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices",
+        0,
+        "match",
+        "selected"
+      ]
+    ]
+  },
+  {
+    "name": "repeated-option",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "1",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices",
+        0,
+        "match",
+        "selected"
+      ]
+    ]
+  },
+  {
+    "name": "duplicate-rule",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "4",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "1",
+                  "4"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices",
+        1,
+        "match"
+      ]
+    ]
+  },
+  {
+    "name": "missing-rule",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk"
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices",
+        0,
+        "match"
+      ]
+    ]
+  },
+  {
+    "name": "missing-fallback",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "4",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "selected": []
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices"
+      ]
+    ]
+  },
+  {
+    "name": "two-fallbacks",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "1",
+                "label": "Option 1"
+              },
+              {
+                "id": "2",
+                "label": "Option 2"
+              },
+              {
+                "id": "3",
+                "label": "Option 3"
+              },
+              {
+                "id": "4",
+                "label": "Option 4"
+              },
+              {
+                "id": "5",
+                "label": "Option 5"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "4",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "otherwise": true
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices"
+      ]
+    ]
+  },
+  {
+    "name": "single-cannot-have-matching",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "single"
+          },
+          "choices": [
+            {
+              "id": "risk",
+              "label": "At risk",
+              "match": {
+                "selected": [
+                  "4",
+                  "1"
+                ]
+              }
+            },
+            {
+              "id": "success",
+              "label": "Success",
+              "match": {
+                "selected": [
+                  "2",
+                  "5"
+                ]
+              }
+            },
+            {
+              "id": "compromised",
+              "label": "Compromised",
+              "match": {
+                "selected": [
+                  "3"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Try again",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "risk"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        },
+        {
+          "from": [
+            "question",
+            "success"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "compromised"
+          ],
+          "to": "END",
+          "outcome": "compromised"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "at_risk"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "response"
+      ]
+    ]
+  }
+]

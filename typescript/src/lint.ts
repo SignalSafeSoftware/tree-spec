@@ -1,7 +1,11 @@
+import { automaticNodeIssues } from "./automatic.js";
+import { responseIssues } from "./response.js";
 import {
     END_NODE_ID,
     LEGACY_END_NODE_ID,
     TREESPEC_WIRE_VERSION,
+    MULTIPLE_RESPONSE_WIRE_VERSION,
+    AUTOMATIC_NODE_WIRE_VERSION,
     TREE_SPEC_ISSUE_SEVERITY,
 } from "./constants.js";
 import type { TreeSpecIssue, TreeSpecIssuePath, TreeSpecTransitionWire, TreeSpecWire } from "./types.js";
@@ -19,11 +23,11 @@ function lintWireVersion(raw: TreeSpecWire): TreeSpecIssue[] {
             },
         ];
     }
-    if (wv !== TREESPEC_WIRE_VERSION) {
+    if (wv !== TREESPEC_WIRE_VERSION && wv !== MULTIPLE_RESPONSE_WIRE_VERSION && wv !== AUTOMATIC_NODE_WIRE_VERSION) {
         return [
             {
                 severity: TREE_SPEC_ISSUE_SEVERITY.ERROR,
-                message: `Unsupported wire_version ${wv}; only ${TREESPEC_WIRE_VERSION} is supported.`,
+                message: `Unsupported wire_version ${wv}; supported versions are ${TREESPEC_WIRE_VERSION} ${MULTIPLE_RESPONSE_WIRE_VERSION}, and ${AUTOMATIC_NODE_WIRE_VERSION}.`,
             },
         ];
     }
@@ -121,11 +125,13 @@ function addEdge(
  * rules. Hosts can add those checks after this generic boundary.
  */
 export function lintTreeSpecGraph(raw: TreeSpecWire): TreeSpecIssue[] {
-    const issues: TreeSpecIssue[] = [];
+    const issues: TreeSpecIssue[] = automaticNodeIssues(raw);
     const nodes = Object.fromEntries(
         Object.entries(raw.nodes).filter(([nodeId]) => nodeId !== END_NODE_ID && nodeId !== LEGACY_END_NODE_ID),
     );
     const choiceIds = collectChoiceIds(nodes, issues);
+    if (Object.values(nodes).some(node => node.response?.type === "multiple") && raw.wire_version !== MULTIPLE_RESPONSE_WIRE_VERSION && raw.wire_version !== AUTOMATIC_NODE_WIRE_VERSION) issues.push({severity: "error", code: "unsupported_wire_version", message: "Multiple-selection responses require wire_version 2.", path: ["tree_spec", "wire_version"]});
+    for (const [id, node] of Object.entries(nodes)) issues.push(...responseIssues(node, id));
 
     if (!(raw.start_node in nodes)) {
         issues.push(graphIssue(
@@ -157,7 +163,7 @@ function collectChoiceIds(nodes: GraphNodes, issues: TreeSpecIssue[]): Map<strin
     const choiceIds = new Map<string, Set<string>>();
     for (const [nodeId, node] of Object.entries(nodes)) {
         const choices = activeChoices(node);
-        if (choices.length === 0) {
+        if (choices.length === 0 && node.type !== "node") {
             issues.push(graphIssue(
                 "node_without_choices",
                 `Node ${JSON.stringify(nodeId)} must define at least one choice.`,
@@ -225,6 +231,12 @@ function collectGraphEdges(raw: TreeSpecWire, nodes: GraphNodes, choiceIds: Read
         }
     }
 
+    for (const [id, node] of Object.entries(nodes)) {
+        if (node.type === "node" && node.next && Object.hasOwn(nodes, node.next)) {
+            addEdge(adjacency, id, node.next);
+            addEdge(reverse, node.next, id);
+        }
+    }
     return { transitionsBySource, adjacency, reverse, terminalSources };
 }
 

@@ -1,4 +1,5 @@
-import { END_NODE_ID, LEGACY_END_NODE_ID, TREESPEC_WIRE_VERSION } from "./constants.js";
+import { decodeResponse, decodeResponseMatch } from "./response.js";
+import { END_NODE_ID, LEGACY_END_NODE_ID, TREESPEC_WIRE_VERSION, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION } from "./constants.js";
 import { isRecord } from "./guards.js";
 import { lintTreeSpecGraph } from "./lint.js";
 import type {
@@ -124,7 +125,10 @@ function parseChoice(
     const renderHints = optionalObject(value.render_hints, [...path, "render_hints"], issues, nodeId, id ?? undefined);
     const feedback = optionalJson(value.feedback, [...path, "feedback"], issues, nodeId, id ?? undefined);
     if (id === null || label === null) return null;
+    const match = value.match == null ? undefined : decodeResponseMatch(value.match);
+    if (match === null) issues.push(issue("invalid_field_value", "Invalid answer matching rule.", [...path, "match"], nodeId, id));
     const choice = {
+        ...(match == null ? {} : { match }),
         id,
         label,
         ...(renderHints === undefined ? {} : { render_hints: renderHints }),
@@ -141,14 +145,20 @@ function parseNode(value: unknown, nodeId: string, path: TreeSpecIssuePath, issu
     const type = requiredText(value.type, [...path, "type"], issues, nodeId);
     const prompt = requiredText(value.prompt, [...path, "prompt"], issues, nodeId);
     const renderHints = optionalObject(value.render_hints, [...path, "render_hints"], issues, nodeId);
+    const response = value.response == null ? undefined : decodeResponse(value.response);
+    if (response === null) issues.push(issue("invalid_field_value", "Invalid response configuration.", [...path, "response"], nodeId));
+    const next = value.next == null ? undefined : requiredText(value.next, [...path, "next"], issues, nodeId);
     const collections = parseNodeCollections(value, nodeId, path, issues);
     if (type === null || prompt === null) return null;
-    return {
+    const node: TreeSpecNodeWire = {
         type,
         prompt,
+        ...(next == null ? {} : {next}),
+        ...(response == null ? {} : { response }),
         ...(renderHints === undefined ? {} : { render_hints: renderHints }),
         ...collections,
     };
+    return node;
 }
 
 function preferredChoices(choices: unknown, options: unknown): readonly unknown[] | undefined {
@@ -258,8 +268,8 @@ function parseWireVersion(value: unknown, issues: TreeSpecIssue[]): number | und
         issues.push(issue("invalid_field_type", "wire_version must be an integer when present.", ["tree_spec", "wire_version"]));
     } else if (rawWireVersion !== undefined) {
         wireVersion = rawWireVersion;
-        if (wireVersion !== TREESPEC_WIRE_VERSION) {
-            issues.push(issue("unsupported_wire_version", `Unsupported wire_version ${wireVersion}; only ${TREESPEC_WIRE_VERSION} is supported.`, ["tree_spec", "wire_version"]));
+        if (wireVersion !== TREESPEC_WIRE_VERSION && wireVersion !== MULTIPLE_RESPONSE_WIRE_VERSION && wireVersion !== AUTOMATIC_NODE_WIRE_VERSION) {
+            issues.push(issue("unsupported_wire_version", `Unsupported wire_version ${wireVersion}; supported versions are ${TREESPEC_WIRE_VERSION} ${MULTIPLE_RESPONSE_WIRE_VERSION}, and ${AUTOMATIC_NODE_WIRE_VERSION}.`, ["tree_spec", "wire_version"]));
         }
     }
     return wireVersion;

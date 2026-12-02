@@ -151,3 +151,25 @@ Both TS compile/decompile and Python parse preserve `_meta` / custom nested keys
 - TypeScript: `tests/unknown-fields.test.ts`
 - Python: `tests/test_unknown_fields.py`
 - Shared fixtures: `tests/fixtures/README.md`
+
+## Multiple-selection prompts (wire version 2, local implementation)
+
+Version 1 and omitted versions retain single-choice behavior. Version 2 adds
+`nodes[id].response = {type: "multiple", options: [{id, label}]}`. Each outgoing
+choice keeps its stable ID and transition and declares `match: {selected: [option IDs]}`
+or `match: {otherwise: true}`. Exact sets are order independent; duplicate IDs,
+unknown option IDs, duplicate answer sets, missing rules and anything other than
+exactly one fallback produce `invalid_response_rule` graph diagnostics. An explicit
+empty answer set is allowed and takes priority over fallback. Unknown or repeated
+submitted IDs are rejected rather than routed to fallback.
+
+Compile/decompile and both language models preserve these typed fields. New
+multi-select documents must carry version 2; older readers reject that revision.
+An explicit `{type: "single"}` response is optional. Hosts must validate submitted
+answers against the authoritative document before committing a route; the learner
+view only collects answers. Existing session/HTTP integration is separate from
+this local authoring/player proof and is not deployed by these changes.
+
+## Automatic display nodes (wire revision 3)
+
+Nodes with `type: "node"` have no learner choices and continue through a required `next` node key. Revision 3 is required so older consumers fail closed. The display text remains in `prompt` for compatibility; authoring UIs may label it Display and edit Markdown. Both languages preserve `next`, validate targets and include automatic links in reachability checks. `resolveAutomaticPath` returns null for invalid/cyclic paths; Python `TreeSpecBuilder.resolve_automatic_path` raises `TreeSpecError`, consistent with its existing navigation API. No elapsed-time or presentation policy is imposed by this contract.

@@ -6,6 +6,8 @@ export const LEGACY_END_NODE_ID = "__END__" as const;
 
 /** Wire-format revision for interoperability (bump when the JSON shape changes). */
 export const TREESPEC_WIRE_VERSION = 1 as const;
+/** Multi-select payloads require v2 so older players fail closed. */
+export const MULTIPLE_RESPONSE_WIRE_VERSION = 2 as const;
 
 /**
  * Canonical terminal outcome values for transitions targeting `END_NODE_ID`.
@@ -26,3 +28,6 @@ export const TREE_SPEC_ISSUE_SEVERITY = {
     WARNING: "warning",
     INFO: "info",
 } as const;
+
+/** Display-only automatic continuation requires v3; old consumers fail closed. */
+export const AUTOMATIC_NODE_WIRE_VERSION = 3 as const;

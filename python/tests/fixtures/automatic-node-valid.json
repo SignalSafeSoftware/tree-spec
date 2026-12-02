@@ -1,0 +1,32 @@
+{
+  "wire_version": 3,
+  "start_node": "intro",
+  "nodes": {
+    "intro": {
+      "type": "node",
+      "prompt": "# Welcome",
+      "choices": [],
+      "next": "question"
+    },
+    "question": {
+      "type": "prompt",
+      "prompt": "Continue?",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Continue"
+        }
+      ]
+    }
+  },
+  "transitions": [
+    {
+      "from": [
+        "question",
+        "yes"
+      ],
+      "to": "END",
+      "outcome": "safe"
+    }
+  ]
+}

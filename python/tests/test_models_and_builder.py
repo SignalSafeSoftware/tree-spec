@@ -181,7 +181,7 @@ def test_transition_apply_feedback_patch_creates_new() -> None:
     [
         (True, "wire_version must be an integer"),
         ("bad", "wire_version must be an integer"),
-        (2, "Unsupported wire_version"),
+        (4, "Unsupported wire_version"),
     ],
 )
 def test_tree_spec_rejects_invalid_wire_version(wire_version: object, message: str) -> None:
