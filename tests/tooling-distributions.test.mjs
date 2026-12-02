@@ -62,7 +62,7 @@ test('propagates Python process failures and absent exit statuses', () => {
 test('direct CLI checks real packed artifacts and mirrored fixtures', () => {
     const script = fileURLToPath(new URL('../scripts/check-distributions.mjs', import.meta.url));
     const output = childProcess.execFileSync(process.execPath, [script], { encoding: 'utf8' });
-    assert.match(output, /Distribution boundaries and 13 shared wire fixtures passed/);
+    assert.match(output, /Distribution boundaries and 16 shared wire fixtures passed/);
 });
 
 test('import works without a process entry path', () => {

@@ -14,6 +14,8 @@ export type TreeSpecIssueSeverity = (typeof TREE_SPEC_ISSUE_SEVERITY)[keyof type
 
 /** Stable diagnostic identifiers emitted by the strict decoder and graph linter. */
 export type TreeSpecIssueCode =
+    | "invalid_automatic_node"
+    | "invalid_response_rule"
     | "invalid_root"
     | "invalid_field_type"
     | "invalid_field_value"
@@ -34,10 +36,16 @@ export type TreeSpecIssueCode =
 /** A JSON path segment used to locate a validation diagnostic. */
 export type TreeSpecIssuePath = readonly (string | number)[];
 
+/** Answer options are independent of the outgoing routing choices. */
+export type ResponseOption = { id: string; label: string };
+export type NodeResponse = { type: "single" } | { type: "multiple"; options: ResponseOption[] };
+export type ResponseMatch = { selected: string[] } | { otherwise: true };
+
 /** Single user-visible choice on a node. */
 export type TreeGraphChoice = {
     id: string;
     label: string;
+    match?: ResponseMatch;
     /** Canvas-only hints (e.g. edge appearance under `editor`). */
     render_hints?: Record<string, unknown>;
     /** Optional micro-feedback on the choice (wire `choices[].feedback`). */
@@ -56,6 +64,8 @@ export type TreeGraphNode = {
     id: string;
     type: string;
     prompt: string;
+    response?: NodeResponse;
+    next?: string;
     render_hints?: Record<string, unknown>;
     choices: TreeGraphChoice[];
     position?: { x: number; y: number };
@@ -80,6 +90,7 @@ export type TreeGraphTransition = {
  * Canonical graph model for editing: nodes + transitions + optional extension slots.
  */
 export type TreeGraph = {
+    wire_version?: number;
     start_node: string;
     nodes: Record<string, TreeGraphNode>;
     transitions: TreeGraphTransition[];
@@ -91,8 +102,10 @@ export type TreeGraph = {
 export type TreeSpecNodeWire = {
     type?: string;
     prompt?: string;
+    response?: NodeResponse;
+    next?: string;
     render_hints?: Record<string, unknown>;
-    choices?: Array<{ id: string; label: string; render_hints?: Record<string, unknown>; feedback?: unknown }>;
+    choices?: Array<{ id: string; label: string; match?: ResponseMatch; render_hints?: Record<string, unknown>; feedback?: unknown }>;
     options?: Array<{ id: string; label: string; feedback?: unknown }>;
 };
 
@@ -111,10 +124,10 @@ export type TreeSpecTransitionWire = {
  * Extension fields should live under `_meta` where possible.
  *
  * `wire_version` is optional: omitted means implicit v1 (see `TREESPEC_WIRE_VERSION`).
- * When present, it must equal `TREESPEC_WIRE_VERSION` or consumers should reject the payload.
+ * Version 2 is required for multiple-selection responses; consumers must reject unsupported revisions.
  */
 export type TreeSpecWire = {
-    /** Optional wire-format revision; must match `TREESPEC_WIRE_VERSION` when set. */
+    /** Optional wire-format revision; 1 for legacy documents; 2 for multiple-selection responses. */
     wire_version?: number;
     start_node: string;
     nodes: Record<string, TreeSpecNodeWire>;

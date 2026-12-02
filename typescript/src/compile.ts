@@ -1,4 +1,5 @@
-import { END_NODE_ID, LEGACY_END_NODE_ID, TERMINAL_OUTCOME } from "./constants.js";
+import { decodeResponseMatch } from "./response.js";
+import { END_NODE_ID, LEGACY_END_NODE_ID, TERMINAL_OUTCOME, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION } from "./constants.js";
 import { isRecord } from "./guards.js";
 import { readGraphPosition, writeGraphPosition } from "./renderHintsEditor.js";
 import { safeUUID } from "./randomId.js";
@@ -34,9 +35,11 @@ export function decompileTreeSpec(raw: TreeSpecWire): TreeGraph {
         const choices = rawChoices.map((c) => {
             const renderHints = "render_hints" in c ? c.render_hints : undefined;
             const feedback = readChoiceFeedback(c);
+            const match = "match" in c ? decodeResponseMatch(c.match) : null;
             return {
                 id: String(c.id),
                 label: String(c.label),
+                ...(match === null ? {} : { match }),
                 ...(isRecord(renderHints) ? { render_hints: renderHints } : {}),
                 ...(feedback === undefined ? {} : { feedback }),
             };
@@ -49,6 +52,8 @@ export function decompileTreeSpec(raw: TreeSpecWire): TreeGraph {
             prompt: String(n.prompt ?? ""),
             render_hints,
             choices,
+            ...(n.response === undefined ? {} : { response: n.response }),
+            ...(n.next === undefined ? {} : { next: n.next }),
             ...(position ? { position } : {}),
         }]);
     }
@@ -72,6 +77,7 @@ export function decompileTreeSpec(raw: TreeSpecWire): TreeGraph {
         },
     );
     return {
+        ...(raw.wire_version === undefined ? {} : { wire_version: raw.wire_version }),
         start_node: raw.start_node,
         nodes,
         transitions,
@@ -94,6 +100,8 @@ export function compileTreeSpec(tree: TreeGraph): TreeSpecWire {
             prompt: n.prompt,
             render_hints,
             choices: n.choices,
+            ...(n.response === undefined ? {} : { response: n.response }),
+            ...(n.next === undefined ? {} : { next: n.next }),
         }]);
     }
     const nodes = Object.fromEntries(nodeEntries);
@@ -109,7 +117,11 @@ export function compileTreeSpec(tree: TreeGraph): TreeSpecWire {
                 ...pickTransitionOptionalFields(t),
             };
         });
+    let wireVersion = tree.wire_version;
+    if (Object.values(nodes).some(node => node.type === "node")) wireVersion = AUTOMATIC_NODE_WIRE_VERSION;
+    else if (Object.values(nodes).some(node => node.response?.type === "multiple")) wireVersion = MULTIPLE_RESPONSE_WIRE_VERSION;
     return {
+        ...(wireVersion === undefined ? {} : { wire_version: wireVersion }),
         start_node: tree.start_node,
         nodes,
         transitions,

@@ -75,6 +75,7 @@ def test_parse_ignores_unknown_node_and_choice_keys() -> None:
         "label": "Go",
         "render_hints": None,
         "feedback": None,
+        "match": None,
     }
 
 

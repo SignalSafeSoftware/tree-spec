@@ -144,7 +144,7 @@ describe("strict validation edge cases", () => {
 
     it("rejects an unsupported wire version during strict decoding", () => {
         const result = parseTreeSpecWire({
-            wire_version: 2,
+            wire_version: 4,
             start_node: "start",
             nodes: {
                 start: {

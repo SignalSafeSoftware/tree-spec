@@ -13,9 +13,10 @@ from pydantic import ConfigDict
 from pydantic import Field
 from pydantic import field_validator
 from pydantic import model_validator
+from tree_spec.authoring import NodeResponse, ResponseMatch
 from tree_spec.constants import END_NODE_ID
 from tree_spec.constants import LEGACY_END_NODE_ID
-from tree_spec.constants import TREESPEC_WIRE_VERSION
+from tree_spec.constants import TREESPEC_WIRE_VERSION, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION
 
 # JSON-shaped values for API helpers (avoid coupling to app-wide JSON types).
 JSONValue = Any
@@ -75,6 +76,7 @@ class Choice(BaseModel):
 
     id: str = Field(min_length=1, max_length=80)
     label: str = Field(min_length=1, max_length=200)
+    match: Optional[ResponseMatch] = None
     render_hints: Optional[Dict[str, object]] = None
     feedback: Optional[MicroFeedback] = None
 
@@ -84,6 +86,8 @@ class Node(BaseModel):
 
     type: str = Field(default="prompt", max_length=40)
     prompt: str = Field(default="")
+    response: Optional[NodeResponse] = None
+    next: Optional[str] = Field(default=None, min_length=1)
     render_hints: Dict[str, object] = Field(default_factory=dict)
     choices: List[Choice] = Field(default_factory=list)
 
@@ -109,7 +113,12 @@ class Node(BaseModel):
             "id": node_id,
             "type": self.type,
             "prompt": self.prompt,
-            "choices": [{"id": c.id, "label": c.label} for c in self.choices],
+            "choices": [
+                {"id": c.id, "label": c.label, **({"match": c.match} if c.match is not None else {})}
+                for c in self.choices
+            ],
+            **({"response": self.response} if self.response is not None else {}),
+            **({"next": self.next} if self.next is not None else {}),
             "render_hints": cast(JSONValue, self.render_hints),
         }
 
@@ -197,7 +206,7 @@ class TreeSpec(BaseModel):
     Runtime invariants:
     - nodes is Dict[str, Node] (object keyed by node id). List format is no longer accepted.
     - JSON keys "_ab" / "_meta" are mapped to fields "ab" / "meta" (aliases).
-    - Optional ``wire_version`` must equal :data:`TREESPEC_WIRE_VERSION` when present;
+    - Optional ``wire_version`` must be a supported revision when present;
     omitted means implicit v1 (aligned with TypeScript ``packages/tree-spec``).
     """
 
@@ -214,6 +223,15 @@ class TreeSpec(BaseModel):
     ab: Optional[ABMeta] = Field(default=None, alias="_ab")
     meta: Dict[str, object] = Field(default_factory=dict, alias="_meta")
 
+    @model_validator(mode="after")
+    def validate_response_version(self) -> "TreeSpec":
+        has_multiple = any(
+            node.response is not None and node.response["type"] == "multiple" for node in self.nodes.values()
+        )
+        if has_multiple and self.wire_version not in (MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION):
+            raise ValueError("Multiple-selection responses require wire_version 2.")
+        return self
+
     @field_validator("wire_version", mode="before")
     @classmethod
     def _validate_wire_version(cls, v: object) -> object:
@@ -228,9 +246,10 @@ class TreeSpec(BaseModel):
             iv = int(v)
         else:
             raise ValueError("wire_version must be an integer when present.")
-        if iv != TREESPEC_WIRE_VERSION:
+        if iv not in (TREESPEC_WIRE_VERSION, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION):
             raise ValueError(
-                f"Unsupported wire_version {iv}; only {TREESPEC_WIRE_VERSION} is supported."
+                f"Unsupported wire_version {iv}; supported versions are "
+                f"{TREESPEC_WIRE_VERSION}, {MULTIPLE_RESPONSE_WIRE_VERSION}, and {AUTOMATIC_NODE_WIRE_VERSION}."
             )
         return iv
 

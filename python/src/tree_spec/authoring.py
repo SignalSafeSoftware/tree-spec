@@ -7,7 +7,7 @@ Graph semantics are deliberately left to the existing lint APIs.
 
 from typing import Annotated, Literal, NotRequired, TypedDict
 from pydantic import BeforeValidator, ConfigDict, Field, TypeAdapter, with_config
-from tree_spec.constants import TREESPEC_WIRE_VERSION
+from tree_spec.constants import TREESPEC_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION
 
 MAX_AUTHORING_JSON_NUMBER = 2**53 - 1
 
@@ -34,9 +34,47 @@ Text = Annotated[str, Field(min_length=1)]
 
 
 @with_config(_AUTHORING_CONFIG)
+class ResponseOption(TypedDict):
+    id: Text
+    label: Text
+
+
+@with_config(_AUTHORING_CONFIG)
+class SingleResponse(TypedDict):
+    type: Literal["single"]
+
+
+@with_config(_AUTHORING_CONFIG)
+class MultipleResponse(TypedDict):
+    type: Literal["multiple"]
+    options: list[ResponseOption]
+
+
+@with_config(_AUTHORING_CONFIG)
+class ExactResponseMatch(TypedDict):
+    selected: list[Text]
+
+
+def _true_only(value: object) -> object:
+    if value is not True:
+        raise ValueError("Otherwise must be the JSON boolean true")
+    return value
+
+
+@with_config(_AUTHORING_CONFIG)
+class OtherwiseResponseMatch(TypedDict):
+    otherwise: Annotated[Literal[True], BeforeValidator(_true_only)]
+
+
+type NodeResponse = SingleResponse | MultipleResponse
+type ResponseMatch = ExactResponseMatch | OtherwiseResponseMatch
+
+
+@with_config(_AUTHORING_CONFIG)
 class AuthoringChoice(TypedDict):
     id: Annotated[str, Field(min_length=1, max_length=80)]
     label: Annotated[str, Field(min_length=1, max_length=200)]
+    match: NotRequired[ResponseMatch]
     render_hints: NotRequired[dict[str, AuthoringJsonValue]]
     feedback: NotRequired[AuthoringJsonValue]
 
@@ -45,6 +83,8 @@ class AuthoringChoice(TypedDict):
 class AuthoringNode(TypedDict):
     type: Annotated[str, Field(min_length=1, max_length=40)]
     prompt: str
+    response: NotRequired[NodeResponse]
+    next: NotRequired[Annotated[str, Field(min_length=1)]]
     choices: list[AuthoringChoice]
     render_hints: NotRequired[dict[str, AuthoringJsonValue]]
 
@@ -68,7 +108,7 @@ class TreeSpecAuthoringDocument(TypedDict):
     start_node: Text
     nodes: dict[str, AuthoringNode]
     transitions: list[AuthoringTransition]
-    wire_version: NotRequired[Annotated[int, Field(ge=TREESPEC_WIRE_VERSION, le=TREESPEC_WIRE_VERSION)]]
+    wire_version: NotRequired[Annotated[int, Field(ge=TREESPEC_WIRE_VERSION, le=AUTOMATIC_NODE_WIRE_VERSION)]]
     _meta: NotRequired[dict[str, AuthoringJsonValue]]
     _ab: NotRequired[AuthoringJsonValue]
 

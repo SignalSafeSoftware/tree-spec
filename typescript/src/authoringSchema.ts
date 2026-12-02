@@ -19,6 +19,9 @@ export const AUTHORING_SCHEMA = {
                     "title": "Label",
                     "type": "string"
                 },
+                "match": {
+                    "$ref": "#/$defs/ResponseMatch"
+                },
                 "render_hints": {
                     "additionalProperties": {
                         "$ref": "#/$defs/AuthoringJsonValue"
@@ -79,6 +82,11 @@ export const AUTHORING_SCHEMA = {
                     "title": "Choices",
                     "type": "array"
                 },
+                "next": {
+                    "minLength": 1,
+                    "title": "Next",
+                    "type": "string"
+                },
                 "prompt": {
                     "title": "Prompt",
                     "type": "string"
@@ -89,6 +97,9 @@ export const AUTHORING_SCHEMA = {
                     },
                     "title": "Render Hints",
                     "type": "object"
+                },
+                "response": {
+                    "$ref": "#/$defs/NodeResponse"
                 },
                 "type": {
                     "maxLength": 40,
@@ -148,6 +159,118 @@ export const AUTHORING_SCHEMA = {
             ],
             "title": "AuthoringTransition",
             "type": "object"
+        },
+        "ExactResponseMatch": {
+            "additionalProperties": false,
+            "properties": {
+                "selected": {
+                    "items": {
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "title": "Selected",
+                    "type": "array"
+                }
+            },
+            "required": [
+                "selected"
+            ],
+            "title": "ExactResponseMatch",
+            "type": "object"
+        },
+        "MultipleResponse": {
+            "additionalProperties": false,
+            "properties": {
+                "options": {
+                    "items": {
+                        "$ref": "#/$defs/ResponseOption"
+                    },
+                    "title": "Options",
+                    "type": "array"
+                },
+                "type": {
+                    "const": "multiple",
+                    "title": "Type",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type",
+                "options"
+            ],
+            "title": "MultipleResponse",
+            "type": "object"
+        },
+        "NodeResponse": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/SingleResponse"
+                },
+                {
+                    "$ref": "#/$defs/MultipleResponse"
+                }
+            ]
+        },
+        "OtherwiseResponseMatch": {
+            "additionalProperties": false,
+            "properties": {
+                "otherwise": {
+                    "const": true,
+                    "title": "Otherwise",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "otherwise"
+            ],
+            "title": "OtherwiseResponseMatch",
+            "type": "object"
+        },
+        "ResponseMatch": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/ExactResponseMatch"
+                },
+                {
+                    "$ref": "#/$defs/OtherwiseResponseMatch"
+                }
+            ]
+        },
+        "ResponseOption": {
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "minLength": 1,
+                    "title": "Id",
+                    "type": "string"
+                },
+                "label": {
+                    "minLength": 1,
+                    "title": "Label",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "label"
+            ],
+            "title": "ResponseOption",
+            "type": "object"
+        },
+        "SingleResponse": {
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "const": "single",
+                    "title": "Type",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "SingleResponse",
+            "type": "object"
         }
     },
     "additionalProperties": false,
@@ -182,7 +305,7 @@ export const AUTHORING_SCHEMA = {
             "type": "array"
         },
         "wire_version": {
-            "maximum": 1,
+            "maximum": 3,
             "minimum": 1,
             "title": "Wire Version",
             "type": "integer"

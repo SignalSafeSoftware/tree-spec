@@ -53,3 +53,9 @@ export { validateAuthoringDocument } from "./authoring.js";
 export type { AuthoringJsonValue, AuthoringChoice, AuthoringNode, AuthoringTransition, TreeSpecAuthoringDocument, AuthoringValidationResult } from "./authoring.js";
 
 export { MAX_AUTHORING_JSON_NUMBER } from "./authoringSchema.js";
+
+export { resolveResponseChoice, responseIssues } from "./response.js";
+export type { NodeResponse, ResponseOption, ResponseMatch } from "./types.js";
+
+export { AUTOMATIC_NODE_WIRE_VERSION } from "./constants.js";
+export { resolveAutomaticPath, automaticNodeIssues } from "./automatic.js";

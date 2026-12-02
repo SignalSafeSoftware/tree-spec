@@ -1,3 +1,7 @@
+## 0.4.6 — 2026-12-02
+
+Support multiple-choice responses and automatic display nodes with explicit Next links, matching the TypeScript contract.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

@@ -16,6 +16,7 @@ ALLOWED = {
     "required",
     "anyOf",
     "enum",
+    "const",
     "minLength",
     "maxLength",
     "minItems",

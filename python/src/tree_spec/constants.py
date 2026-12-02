@@ -10,3 +10,8 @@ LEGACY_END_NODE_ID = "__END__"
 
 # Bump when the JSON shape changes (interoperability with TS `TREESPEC_WIRE_VERSION`).
 TREESPEC_WIRE_VERSION = 1
+
+# Required for answer-set routing; v1 players must reject this revision.
+MULTIPLE_RESPONSE_WIRE_VERSION = 2
+
+AUTOMATIC_NODE_WIRE_VERSION = 3

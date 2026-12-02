@@ -48,6 +48,21 @@ class TreeSpecBuilder:
             raise TreeSpecError(f"Invalid tree_spec: {e}") from e
         return cls(spec)
 
+    def resolve_automatic_path(self, node_id: str) -> str:
+        """Follow display-only nodes without fabricating learner choices."""
+        seen: set[str] = set()
+        current = node_id
+        while True:
+            node = self.get_node(current)
+            if current in seen:
+                raise TreeSpecError("Automatic continuation contains a cycle")
+            if node.type != "node":
+                return current
+            seen.add(current)
+            if not node.next:
+                raise TreeSpecError("Automatic node is missing its next node")
+            current = node.next
+
     def get_start_node_id(self) -> str:
         return str(self.spec.start_node)
 
