@@ -117,8 +117,11 @@ export function compileTreeSpec(tree: TreeGraph): TreeSpecWire {
                 ...pickTransitionOptionalFields(t),
             };
         });
+    let wireVersion = tree.wire_version;
+    if (Object.values(nodes).some(node => node.type === "node")) wireVersion = AUTOMATIC_NODE_WIRE_VERSION;
+    else if (Object.values(nodes).some(node => node.response?.type === "multiple")) wireVersion = MULTIPLE_RESPONSE_WIRE_VERSION;
     return {
-        ...(Object.values(nodes).some(node => node.type === "node") ? {wire_version: AUTOMATIC_NODE_WIRE_VERSION} : Object.values(nodes).some(node => node.response?.type === "multiple") ? {wire_version: MULTIPLE_RESPONSE_WIRE_VERSION} : tree.wire_version === undefined ? {} : {wire_version: tree.wire_version}),
+        ...(wireVersion === undefined ? {} : { wire_version: wireVersion }),
         start_node: tree.start_node,
         nodes,
         transitions,

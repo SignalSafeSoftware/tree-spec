@@ -22,18 +22,19 @@ def response_diagnostics(node: Node) -> list[tuple[str, tuple[str | int, ...]]]:
         match = choice.match
         if match is None:
             errors.append(("Every route needs an exact answer set or Otherwise.", ("choices", index, "match")))
-        elif "otherwise" in match:
+            continue
+        if "otherwise" in match:
             fallbacks += 1
-        else:
-            selected = match["selected"]
-            key = frozenset(selected)
-            if len(key) != len(selected) or not key.issubset(ids):
-                errors.append(
-                    ("Answer sets must contain unique known option IDs.", ("choices", index, "match", "selected"))
-                )
-            if key in sets:
-                errors.append(("Two routes cannot match the same answer set.", ("choices", index, "match")))
-            sets.add(key)
+            continue
+        selected = match["selected"]
+        key = frozenset(selected)
+        if len(key) != len(selected) or not key.issubset(ids):
+            errors.append(
+                ("Answer sets must contain unique known option IDs.", ("choices", index, "match", "selected"))
+            )
+        if key in sets:
+            errors.append(("Two routes cannot match the same answer set.", ("choices", index, "match")))
+        sets.add(key)
     if fallbacks != 1:
         errors.append(("A multiple-selection prompt must have exactly one Otherwise route.", ("choices",)))
     return errors

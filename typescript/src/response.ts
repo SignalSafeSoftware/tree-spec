@@ -38,7 +38,7 @@ export function responseIssues(node: TreeSpecNodeWire, nodeId: string): TreeSpec
         if (!match) { add("Every route needs an exact answer set or Otherwise.", ["choices", index, "match"]); continue; }
         if ("otherwise" in match) { fallbacks++; continue; }
         if (new Set(match.selected).size !== match.selected.length || match.selected.some(id => !ids.has(id))) add("Answer sets must contain unique known option IDs.", ["choices", index, "match", "selected"]);
-        const key = JSON.stringify([...match.selected].sort());
+        const key = JSON.stringify([...match.selected].sort((left, right) => left.localeCompare(right)));
         if (sets.has(key)) add("Two routes cannot match the same answer set.", ["choices", index, "match"]);
         sets.add(key);
     }

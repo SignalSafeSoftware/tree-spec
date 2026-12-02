@@ -1,8 +1,7 @@
-import type { NodeResponse, ResponseMatch } from "./types.js";
 /** Additive, non-normalizing authoring validation from the Python-owned schema. */
 import type { TREESPEC_WIRE_VERSION, MULTIPLE_RESPONSE_WIRE_VERSION, AUTOMATIC_NODE_WIRE_VERSION } from "./constants.js";
 import { AUTHORING_SCHEMA } from "./authoringSchema.js";
-import type { TerminalOutcome, TreeSpecIssue, TreeSpecIssuePath } from "./types.js";
+import type { NodeResponse, ResponseMatch, TerminalOutcome, TreeSpecIssue, TreeSpecIssuePath } from "./types.js";
 
 export type AuthoringJsonValue = null | string | boolean | number | AuthoringJsonValue[] | { [key: string]: AuthoringJsonValue };
 export type AuthoringChoice = { id: string; label: string; match?: ResponseMatch; render_hints?: Record<string, AuthoringJsonValue>; feedback?: AuthoringJsonValue };
