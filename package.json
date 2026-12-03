@@ -2,23 +2,28 @@
     "name": "tree-spec-workspace",
     "private": true,
     "version": "0.0.0",
-    "packageManager": "yarn@1.22.22",
+    "packageManager": "npm@11.21.2",
     "workspaces": [
         "typescript"
     ],
     "scripts": {
-        "build": "yarn --cwd typescript build",
-        "lint": "yarn --cwd typescript lint",
-        "typecheck": "yarn --cwd typescript typecheck",
-        "typecheck:examples": "yarn --cwd typescript typecheck:examples",
-        "test": "yarn --cwd typescript test",
-        "test:coverage": "yarn --cwd typescript test:coverage",
-        "smoke:package": "yarn --cwd typescript smoke:package",
-        "publish:dry-run": "yarn --cwd typescript publish:dry-run",
+        "build": "npm run build --workspace @signalsafe/tree-spec",
+        "lint": "npm run lint --workspace @signalsafe/tree-spec",
+        "typecheck": "npm run typecheck --workspace @signalsafe/tree-spec",
+        "typecheck:examples": "npm run typecheck:examples --workspace @signalsafe/tree-spec",
+        "test": "npm run test --workspace @signalsafe/tree-spec --",
+        "test:coverage": "npm run test:coverage --workspace @signalsafe/tree-spec",
+        "smoke:package": "npm run smoke:package --workspace @signalsafe/tree-spec",
+        "publish:dry-run": "npm run publish:dry-run --workspace @signalsafe/tree-spec",
         "check:distributions": "node scripts/check-distributions.mjs",
-        "pack:local": "yarn --cwd typescript pack:local"
+        "pack:local": "npm run pack:local --workspace @signalsafe/tree-spec"
     },
     "resolutions": {
         "source-map-js": "^1.2.2"
+    },
+    "devDependencies": {
+        "vitest": "5.1.2",
+        "@vitest/coverage-v8": "5.1.2",
+        "vitest-fail-on-console": "0.10.1"
     }
 }
