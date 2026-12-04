@@ -10,6 +10,7 @@ jobs:
     checks:
         name: Checks (Node ${{ matrix.node-version }})
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         strategy:
             fail-fast: false
             matrix:
@@ -21,24 +22,25 @@ jobs:
               with:
                   node-version: ${{ matrix.node-version }}
 
-            - name: Enable Yarn
-              run: corepack enable
+            - name: Use owning npm version
+              run: npm install --global npm@11.21.2 --ignore-scripts
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile --ignore-scripts
+              run: npm ci --ignore-scripts
 
             - name: Lint
-              run: yarn lint
+              run: npm run lint
 
             - name: Typecheck
-              run: yarn typecheck
+              run: npm run typecheck
 
             - name: Build
-              run: yarn build
+              run: npm run build
 
     tests:
         name: Tests (Node ${{ matrix.node-version }})
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         strategy:
             fail-fast: false
             matrix:
@@ -50,14 +52,14 @@ jobs:
               with:
                   node-version: ${{ matrix.node-version }}
 
-            - name: Enable Yarn
-              run: corepack enable
+            - name: Use owning npm version
+              run: npm install --global npm@11.21.2 --ignore-scripts
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile --ignore-scripts
+              run: npm ci --ignore-scripts
 
             - name: Test with coverage
-              run: yarn test:coverage
+              run: npm run test:coverage
 
             - uses: actions/setup-python@v7
               if: matrix.node-version == '24'
@@ -81,6 +83,7 @@ jobs:
         name: Smoke package (Node ${{ matrix.node-version }})
         needs: [checks, tests]
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         strategy:
             fail-fast: false
             matrix:
@@ -92,18 +95,19 @@ jobs:
               with:
                   node-version: ${{ matrix.node-version }}
 
-            - name: Enable Yarn
-              run: corepack enable
+            - name: Use owning npm version
+              run: npm install --global npm@11.21.2 --ignore-scripts
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile --ignore-scripts
+              run: npm ci --ignore-scripts
 
             - name: Smoke-test packed artifact
-              run: yarn smoke:package
+              run: npm run smoke:package
 
     runtime-compatibility:
         name: Packed runtime (Node ${{ matrix.node-version }})
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         strategy:
             fail-fast: false
             matrix:
@@ -115,9 +119,9 @@ jobs:
                   node-version: "24"
             - name: Build package with development tooling
               run: |
-                  corepack enable
-                  yarn install --frozen-lockfile --ignore-scripts
-                  yarn build
+                  npm install --global npm@11.21.2 --ignore-scripts
+                  npm ci --ignore-scripts
+                  npm run build
                   mkdir -p "$RUNNER_TEMP/tree-spec-package"
                   npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/tree-spec-package" --workspace @signalsafe/tree-spec
             - uses: actions/setup-node@v7
@@ -135,6 +139,7 @@ jobs:
     distributions:
         name: Both distribution contents and wire fixtures
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
@@ -144,14 +149,14 @@ jobs:
               with:
                   python-version: "3.12"
             - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
-            - run: corepack enable && yarn install --frozen-lockfile --ignore-scripts && yarn build
+            - run: npm install --global npm@11.21.2 --ignore-scripts && npm ci --ignore-scripts && npm run build
             - name: Locked binary dependencies and explicit source verification
               working-directory: python
               run: |
                   uv sync --frozen --extra dev --no-build --no-install-project
                   PYTHONPATH=src .venv/bin/python -m pytest
                   .venv/bin/python -m build
-            - run: yarn check:distributions
+            - run: npm run check:distributions
             - name: Measure actual JavaScript distribution checker
               run: |
                   mkdir -p artifacts/tooling-js artifacts/tooling

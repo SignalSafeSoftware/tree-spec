@@ -16,6 +16,12 @@ def response_diagnostics(node: Node) -> list[tuple[str, tuple[str | int, ...]]]:
     ids = {option["id"] for option in options}
     if not options or len(ids) != len(options):
         errors.append(("Answer options must be nonempty and have unique IDs.", ("response", "options")))
+    errors.extend(_multiple_route_diagnostics(node, ids))
+    return errors
+
+
+def _multiple_route_diagnostics(node: Node, ids: set[str]) -> list[tuple[str, tuple[str | int, ...]]]:
+    errors: list[tuple[str, tuple[str | int, ...]]] = []
     sets: set[frozenset[str]] = set()
     fallbacks = 0
     for index, choice in enumerate(node.choices):

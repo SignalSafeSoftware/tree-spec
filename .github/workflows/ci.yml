@@ -49,6 +49,7 @@ jobs:
         needs: [typescript, python]
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         permissions:
             contents: read
             pull-requests: write
@@ -98,6 +99,7 @@ jobs:
             ((github.event_name == 'workflow_dispatch' && inputs.publish_npm && github.ref == 'refs/heads/main') ||
              (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ts-v')))
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
 
@@ -107,14 +109,14 @@ jobs:
 
             - name: Install npm with trusted publishing support
               run: npm install --global npm@11.21.2 --ignore-scripts
-            - name: Enable Yarn
-              run: corepack enable
+            - name: Use owning npm version
+              run: npm install --global npm@11.21.2 --ignore-scripts
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile --ignore-scripts
+              run: npm ci --ignore-scripts
 
             - name: Verify artifact before publish
-              run: yarn smoke:package
+              run: npm run smoke:package
 
             - name: Verify npm release tag version
               if: github.ref_type == 'tag'
@@ -145,6 +147,7 @@ jobs:
             ((github.event_name == 'workflow_dispatch' && inputs.publish_pypi && github.ref == 'refs/heads/main') ||
              (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/py-v')))
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         permissions:
             contents: read
         environment: pypi
