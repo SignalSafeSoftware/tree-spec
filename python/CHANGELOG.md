@@ -1,3 +1,8 @@
+## 0.4.7 — 2026-12-03
+
+- Simplify multiple-response validation while preserving issue paths, ordering, and wire behavior.
+- Verify Python 3.12–3.15 and both distributions through bounded CI jobs.
+
 ## 0.4.6 — 2026-12-02
 
 Support multiple-choice responses and automatic display nodes with explicit Next links, matching the TypeScript contract.

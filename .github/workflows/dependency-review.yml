@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   dependency-review:
+    timeout-minutes: 20
     name: Dependency review
     runs-on: ubuntu-latest
     steps:
