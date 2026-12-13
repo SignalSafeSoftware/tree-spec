@@ -173,3 +173,18 @@ this local authoring/player proof and is not deployed by these changes.
 ## Automatic display nodes (wire revision 3)
 
 Nodes with `type: "node"` have no learner choices and continue through a required `next` node key. Revision 3 is required so older consumers fail closed. The display text remains in `prompt` for compatibility; authoring UIs may label it Display and edit Markdown. Both languages preserve `next`, validate targets and include automatic links in reachability checks. `resolveAutomaticPath` returns null for invalid/cyclic paths; Python `TreeSpecBuilder.resolve_automatic_path` raises `TreeSpecError`, consistent with its existing navigation API. No elapsed-time or presentation policy is imposed by this contract.
+
+
+## Constructed JavaScript inputs and exact string identities
+
+The compatibility parser is total even when a constructed JavaScript input cannot
+be inspected: it returns an `invalid_root` issue at `tree_spec`. Opaque values
+accept dense arrays and plain JSON records (including null-prototype and other
+realm records); special object instances, sparse extensions and cyclic/nonfinite
+values are rejected without interpreting or serializing host metadata. These JS-only
+values do not have equivalent JSON fixtures. Ordinary serialized JSON and legacy
+normalization remain unchanged.
+
+Exact response sets compare raw string identities without locale collation, Unicode
+normalization or case folding. Distinct IDs remain distinct; reversing the same
+set cannot conceal a duplicate rule. Both mirrored response matrices pin this case.

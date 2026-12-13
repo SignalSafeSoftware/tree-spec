@@ -35,18 +35,18 @@ CI checks packed runtime imports on Node 19–24, including exactly 19.0.0.
 From the repository root:
 
 ```sh
-yarn install --frozen-lockfile
-yarn lint
-yarn typecheck
-yarn test:coverage
-yarn build
-yarn smoke:package
-yarn publish:dry-run
+npm ci --ignore-scripts
+npm run lint
+npm run typecheck
+npm run test:coverage
+npm run build
+npm run smoke:package
+npm run publish:dry-run
 (cd python && uv sync --frozen --extra dev && uv run pytest && uv run python -m build)
-yarn check:distributions
+npm run check:distributions
 ```
 
-Python CI runs strict types and tests on Python 3.12, 3.13 and 3.14, plus lint,
+Python CI runs strict types and tests on Python 3.12, 3.13, 3.14 and 3.15, plus lint,
 security checks and an isolated wheel smoke test.
 Both language fixtures and distribution boundaries must pass before release.
 
@@ -55,8 +55,7 @@ Both language fixtures and distribution boundaries must pass before release.
 Update `typescript/package.json` and `typescript/CHANGELOG.md`. The CI workflow
 publishes only after both language quality workflows and the combined Sonar quality
 gate succeed. Same-repository PRs run the combined scan; fork PRs skip it and
-cannot publish. Configure `NPM_TOKEN` for non-interactive publishing; CI keeps auth in the
-runner's npm configuration, never in this repository.
+cannot publish. Use the configured npm trusted publisher and short-lived GitHub Actions OIDC credentials; do not configure a permanent npm publishing token.
 
 An explicitly requested release can use `ts-v<typescript/package.json version>`
 or manual CI dispatch on `main` with `publish_npm` enabled. Manual dispatch defaults
@@ -99,16 +98,17 @@ independently; check registries before retrying a partial release.
 
 The PyPI publisher retains package-scoped `PYPI_API_TOKEN`, the `pypi` environment,
 `python/` command working directory and `python/dist/` upload path. An environment
-secret of the same name takes precedence. npm retains `NPM_TOKEN` and publication
-from `typescript/`. Moving publishers to root does not change authentication or
+secret of the same name takes precedence. npm uses OIDC trusted publishing from `typescript/`. The former token-based npm
+configuration in the original migration is historical. Moving publishers does not
+authorize restoring a permanent publishing token or
 authorize a release; no tags or publication are part of this CI migration.
 
-Dependabot checks GitHub Actions at `/`, the npm/Yarn workspace at `/` (where
-`yarn.lock` lives), and the Python uv project at `/python`, all weekly. Adding
+Dependabot checks GitHub Actions at `/`, the npm workspace at `/` (where
+`package-lock.json` lives), and the Python uv project at `/python`, all weekly. Adding
 Python monitoring does not change package versions or dependency locks locally.
 
 The internal distribution checker receives the packed npm archive as gzip bytes
-on stdin, never as a filesystem argument. `yarn check:distributions` remains the
+on stdin, never as a filesystem argument. `npm run check:distributions` remains the
 public command and validates both archives and mirrored wire fixtures. Its npm
 CLI is resolved beside the current Node executable without a PATH lookup.
 

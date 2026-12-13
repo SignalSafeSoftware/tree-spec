@@ -1,6 +1,6 @@
 import { parseGraphPosition } from "./graphPosition.js";
 import { isRecord } from "./guards.js";
-import type { GraphPosition } from "./renderHintsEditor.js";
+import type { GraphPosition } from "./graphPosition.js";
 
 /** Namespace for graph-editor chrome under `tree_spec._meta`. */
 export const GRAPH_EDITOR_META_NS = "graph_editor";

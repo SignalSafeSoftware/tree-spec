@@ -10,7 +10,7 @@
 
 ## Quality gates
 
-Run `yarn typecheck`, `yarn lint`, `yarn test:coverage` (coverage stays at 100%) and `yarn smoke:package` for every change. Run `yarn publish:dry-run` when `package.json`, `files` or exports change. Published runtime support is Node >=19; keep source free of newer runtime APIs.
+Run `npm run typecheck`, `npm run lint`, `npm run test:coverage` (coverage stays at 100%) and `npm run smoke:package` for every change. Run `npm run publish:dry-run` when `package.json`, `files` or exports change. Published runtime support is Node >=19; keep source free of newer runtime APIs.
 
 ## Releases
 
@@ -18,4 +18,4 @@ Follow `.codex/skills/ecosystem-release/SKILL.md`. Dependents use caret ranges o
 
 ## Consolidated repository
 
-TypeScript is built and published from `typescript/`; the root package is a private workspace for shared commands. Python is built and published from `python/`. Preserve registry names. Python 0.4 uses only the `tree_spec` namespace; migrate callers directly. TypeScript npm artifacts must never include Python source; Python wheel/sdist must never include TypeScript/React source. Run both language gates and `yarn check:distributions`. Use `ts-v*` and `py-v*` release tags independently.
+TypeScript is built and published from `typescript/`; the root package is a private workspace for shared commands. Python is built and published from `python/`. Preserve registry names. Python 0.4 uses only the `tree_spec` namespace; migrate callers directly. TypeScript npm artifacts must never include Python source; Python wheel/sdist must never include TypeScript/React source. Run both language gates and `npm run check:distributions`. Use `ts-v*` and `py-v*` release tags independently.

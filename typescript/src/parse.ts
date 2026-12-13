@@ -36,6 +36,13 @@ function isJsonScalar(value: unknown): boolean {
     return value === null || typeof value === "boolean" || typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
 }
 
+function isJsonContainer(value: unknown): value is object {
+    if (Array.isArray(value)) return true;
+    if (!isRecord(value)) return false;
+    const prototype: object | null = Object.getPrototypeOf(value);
+    return prototype === null || Object.getPrototypeOf(prototype) === null;
+}
+
 function isJsonValue(value: unknown): value is JsonValue {
     type Frame = { value: unknown; exit: false } | { value: object; exit: true };
     const pending: Frame[] = [{ value, exit: false }];
@@ -49,12 +56,12 @@ function isJsonValue(value: unknown): value is JsonValue {
         }
         const current = frame.value;
         if (isJsonScalar(current)) continue;
-        if (!Array.isArray(current) && !isRecord(current)) return false;
+        if (!isJsonContainer(current)) return false;
         if (ancestors.has(current)) return false;
         ancestors.add(current);
         pending.push({ value: current, exit: true });
         const children = Array.isArray(current) ? current : Object.values(current);
-        children.forEach((child) => pending.push({ value: child, exit: false }));
+        for (const child of children) pending.push({ value: child, exit: false });
     }
 }
 
@@ -276,7 +283,7 @@ function parseWireVersion(value: unknown, issues: TreeSpecIssue[]): number | und
 }
 
 /** Decode untrusted JSON into a normalized, strictly shaped TreeSpec wire document. */
-export function parseTreeSpecWire(raw: unknown): TreeSpecValidationResult {
+function parseTreeSpecInput(raw: unknown): TreeSpecValidationResult {
     const issues: TreeSpecIssue[] = [];
     if (!isRecord(raw)) return { value: null, issues: [issue("invalid_root", "TreeSpec must be a JSON object.", ["tree_spec"]) ] };
     const startNode = requiredText(raw.start_node, ["tree_spec", "start_node"], issues);
@@ -296,4 +303,13 @@ export function parseTreeSpecWire(raw: unknown): TreeSpecValidationResult {
     };
     const graphIssues = lintTreeSpecGraph(wire);
     return { value: graphIssues.some((entry) => entry.severity === "error") ? null : wire, issues: graphIssues };
+}
+
+/** Total compatibility boundary: inspection failures remain structured validation issues. */
+export function parseTreeSpecWire(raw: unknown): TreeSpecValidationResult {
+    try {
+        return parseTreeSpecInput(raw);
+    } catch {
+        return { value: null, issues: [issue("invalid_root", "TreeSpec input could not be inspected as JSON.", ["tree_spec"])] };
+    }
 }

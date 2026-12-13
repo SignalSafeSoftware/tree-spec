@@ -20,7 +20,7 @@ Python implementation of the **TreeSpec wire contract**: Pydantic models, parsin
 - **Lint** wire payloads (`lint_tree_spec`) with structured issues, including
   duplicate choices, invalid references, unreachable nodes, and reachable paths
   that cannot reach `END`.
-- **Build** wire documents programmatically (`TreeSpecBuilder`).
+- **Navigate** parsed wire documents with `TreeSpecBuilder`.
 - **Apply JSON patches** to wire dicts (`apply_patch_to_spec_dict`).
 - Expose wire constants (`END_NODE_ID`, `TREESPEC_WIRE_VERSION`).
 
@@ -42,7 +42,7 @@ pip install signalsafe-tree-spec
 Development (this repo uses [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run pytest
 ```
 
@@ -85,12 +85,11 @@ wire = {
     ],
 }
 
-issues = lint_tree_spec(wire)
+builder = TreeSpecBuilder.from_raw(wire)
+issues = lint_tree_spec(builder)
 assert not issues
-
-spec = TreeSpec.model_validate(wire)
-builder = TreeSpecBuilder()
-# builder.add_node(...) — see tests/ for full builder flows
+spec = builder.spec
+assert builder.get_start_node_id() == "start"
 ```
 
 ## Public API
@@ -134,7 +133,7 @@ focuses on validation, lint, builder, and patch flows used by backends.
 ## Development
 
 ```bash
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run pytest
 uv run ruff check .
 uv run python -m build
@@ -171,4 +170,4 @@ Wheel and source archives are built into `dist/`.
 
 ## Release preparation
 
-The maintained source prepares Python 0.4.5 alongside npm 0.4.5. The `tree_spec` namespace owns the current Python API; the standalone `deliveryplus_tree_spec` repository is retired. See [the coordinated release state](../docs/current-state-summary.md) and [release gates](../RELEASING.md). No publication or consumer adoption is implied by this version change.
+The maintained source prepares Python 0.4.7 alongside npm 0.4.7. The `tree_spec` namespace owns the current Python API; the standalone `deliveryplus_tree_spec` repository is retired. See [the coordinated release state](../docs/current-state-summary.md) and [release gates](../RELEASING.md). No publication or consumer adoption is implied by this version change.

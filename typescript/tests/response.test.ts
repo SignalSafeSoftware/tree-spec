@@ -39,3 +39,10 @@ it("reports missing route collections for multiple responses",()=>{const node: T
 
 const parityCases: {name:string;value:TreeSpecWire;paths:(string|number)[][]}[] = JSON.parse(readFileSync(new URL('./fixtures/multiple-response-cases.json',import.meta.url),'utf8'));
 it.each(parityCases)("matches Python semantic diagnostics: $name",({value,paths})=>{const issues=parseTreeSpecWire(value).issues.filter(issue=>issue.code==='invalid_response_rule');expect(issues.map(issue=>issue.path)).toEqual(paths);});
+
+it('rejects reversed duplicate exact sets without changing raw Unicode identities', () => {
+ const node: TreeSpecNodeWire={response:{type:'multiple',options:[{id:'é',label:'Composed'},{id:'e\u0301',label:'Decomposed'}]},choices:[{id:'one',label:'One',match:{selected:['é','e\u0301']}},{id:'two',label:'Two',match:{selected:['e\u0301','é']}},{id:'fallback',label:'Otherwise',match:{otherwise:true}}]};
+ expect(responseIssues(node,'question').map(issue=>issue.path)).toEqual([['tree_spec','nodes','question','choices',1,'match']]);
+ expect(resolveResponseChoice(node,['é','e\u0301'])).toBeNull();
+ expect(node.choices?.[0].match).toEqual({selected:['é','e\u0301']});
+});

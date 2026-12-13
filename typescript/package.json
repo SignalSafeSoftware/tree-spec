@@ -48,8 +48,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "lint": "npm run typecheck",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.examples.json",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives src tests scripts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.tests.json",
     "typecheck:examples": "tsc --noEmit -p tsconfig.examples.json",
     "pack:local": "npm run build && mkdir -p artifacts && npm pack --ignore-scripts --pack-destination artifacts",
     "publish:dry-run": "npm publish --dry-run",

@@ -39,8 +39,8 @@ describe("TreeSpec parity fixtures (mirrored with Python)", () => {
             const graph = decompileTreeSpec(raw);
             const back = compileTreeSpec(graph);
             expect(back.start_node).toBe(raw.start_node);
-            expect(Object.keys(back.nodes).sort()).toEqual(
-                Object.keys(raw.nodes).sort(),
+            expect(Object.keys(back.nodes)).toEqual(
+                Object.keys(raw.nodes),
             );
         });
     });
@@ -145,4 +145,11 @@ describe("TreeSpec graph parity (Python lint_tree_spec; TS lintTreeSpecGraph)", 
         const raw = loadFixture("invalid-non-end-outcome.json");
         expect(lintTreeSpecWire(raw)).toHaveLength(0);
     });
+});
+
+it("reports absent own node IDs even when an inherited property has that name", () => {
+ const raw=loadFixture("invalid-inherited-node.json");
+ const codes=lintTreeSpecGraph(raw).map(issue=>issue.code);
+ expect(codes).toContain("start_node_not_found");
+ expect(codes).toContain("transition_target_not_found");
 });

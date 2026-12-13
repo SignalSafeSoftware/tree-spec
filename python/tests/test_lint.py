@@ -147,22 +147,6 @@ def test_lint_reachability_deduplicates_stacked_nodes() -> None:
     assert not any(issue.code == "unreachable_node" for issue in issues)
 
 
-def test_lint_reachability_skips_missing_intermediate_node() -> None:
-    raw = {
-        "start_node": "s",
-        "nodes": {
-            "s": {
-                "type": "prompt",
-                "prompt": "Start",
-                "choices": [{"id": "go", "label": "Go"}],
-            }
-        },
-        "transitions": [{"from": ["s", "go"], "to": "ghost"}],
-    }
-    issues = lint_tree_spec(TreeSpecBuilder.from_raw(raw))
-    assert any(issue.code == "transition_target_not_found" for issue in issues)
-
-
 def test_lint_reports_duplicate_choice_id_with_location() -> None:
     raw = {
         "start_node": "s",

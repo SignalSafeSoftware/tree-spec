@@ -431,11 +431,13 @@ describe("compile / decompile", () => {
         const graph = decompileTreeSpec(wire);
         expect(graph.nodes.n1?.position).toEqual({ x: 50, y: 75 });
 
+        const node = graph.nodes.n1;
+        if (!node) throw new Error("Expected n1 fixture");
         const back = compileTreeSpec({
             ...graph,
             nodes: {
                 n1: {
-                    ...graph.nodes.n1!,
+                    ...node,
                     position: undefined,
                 },
             },

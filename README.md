@@ -22,11 +22,11 @@ Registry names, parser behavior, lint issues, normalization and supported runtim
 Read [TypeScript documentation](typescript/README.md), [Python documentation](python/README.md),
 [wire compatibility](typescript/docs/compatibility.md), and [release instructions](RELEASING.md).
 
-From the repository root, run `yarn install --frozen-lockfile`, `yarn typecheck`,
-`yarn lint`, `yarn test:coverage`, `yarn build`, and `yarn smoke:package`.
+From the repository root, run `npm ci --ignore-scripts`, `npm run typecheck`,
+`npm run lint`, `npm run test:coverage`, `npm run build`, and `npm run smoke:package`.
 From `python/`, run `uv sync --frozen --extra dev`, `uv run pytest`, and `uv run python -m build`.
-After building both distributions, run `yarn check:distributions` at the root.
-`yarn publish:dry-run` checks the TypeScript distribution without publishing.
+After building both distributions, run `npm run check:distributions` at the root.
+`npm run publish:dry-run` checks the TypeScript distribution without publishing.
 
 TypeScript uses `ts-v*` release tags and Python uses `py-v*` tags. Publication requires
 explicit authorization and passing the corresponding workflow and shared boundary checks.
@@ -34,13 +34,13 @@ explicit authorization and passing the corresponding workflow and shared boundar
 ## Generated output
 
 `typescript/dist/` contains compiled JavaScript and declarations.
-`typescript/artifacts/` contains local npm tarballs (`yarn pack:local`).
+`typescript/artifacts/` contains local npm tarballs (`npm run pack:local`).
 `typescript/coverage/` contains TypeScript coverage reports.
 `python/dist/` contains the wheel (`.whl`) and source archive (`.tar.gz`)
 produced by `uv run python -m build` for upload to PyPI.
 Python runtime sources live in `python/src/tree_spec/`.
 Python caches, build metadata and its virtual environment stay inside `python/`.
-All generated output is ignored by Git. Root `node_modules/` and `yarn.lock`
+All generated output is ignored by Git. Root `node_modules/` and `package-lock.json`
 are shared Yarn workspace dependencies and remain at the repository root.
 Root `docs/` and `scripts/` own cross-language documentation and checks.
 
@@ -49,4 +49,19 @@ consumers together; the retired product-specific namespace is not provided.
 
 ## Prepared coordinated release
 
-This source prepares compatible TypeScript and Python 0.4.5 maintenance releases over the published 0.4.4 baseline. Parsing, strict opt-in authoring validation and opaque extensions retain their current behavior. Source metadata does not imply publication or host adoption. See [current state](docs/current-state-summary.md) and [release gates](RELEASING.md).
+This source prepares compatible TypeScript and Python 0.4.7 maintenance releases over the published 0.4.4 baseline. Parsing, strict opt-in authoring validation and opaque extensions retain their current behavior. Source metadata does not imply publication or host adoption. See [current state](docs/current-state-summary.md) and [release gates](RELEASING.md).
+
+
+## Shared tooling checks
+
+After `npm ci --ignore-scripts`, a frozen Python development installation and normal
+builds of both language distributions, `npm run test:tooling` runs the root Python
+and Node tooling suites. These are distinct from TypeScript runtime `npm test` and
+Python `pytest`. The TypeScript reusable workflow owns the complete cross-language
+archive gate. The Python distribution context separately verifies its wheel/sdist,
+mirrored fixtures and generated authoring schema; required job names stay stable.
+
+The source map dependency range is resolved by npm's committed lock, not Yarn-only
+`resolutions`. No resolved existing dependency was changed when removing that unused
+metadata. The TypeScript lint command uses its own development-only Oxlint rules,
+and typecheck also compiles all TypeScript tests under the strict test project.

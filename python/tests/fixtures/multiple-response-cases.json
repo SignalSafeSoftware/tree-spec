@@ -914,5 +914,96 @@
         "response"
       ]
     ]
+  },
+  {
+    "name": "unicode-exact-set-order",
+    "value": {
+      "wire_version": 2,
+      "start_node": "question",
+      "nodes": {
+        "question": {
+          "type": "prompt",
+          "prompt": "Which options would you select?",
+          "response": {
+            "type": "multiple",
+            "options": [
+              {
+                "id": "é",
+                "label": "Composed"
+              },
+              {
+                "id": "é",
+                "label": "Decomposed"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "one",
+              "label": "One",
+              "match": {
+                "selected": [
+                  "é",
+                  "é"
+                ]
+              }
+            },
+            {
+              "id": "two",
+              "label": "Two",
+              "match": {
+                "selected": [
+                  "é",
+                  "é"
+                ]
+              }
+            },
+            {
+              "id": "otherwise",
+              "label": "Otherwise",
+              "match": {
+                "otherwise": true
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "from": [
+            "question",
+            "one"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "two"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        },
+        {
+          "from": [
+            "question",
+            "otherwise"
+          ],
+          "to": "END",
+          "outcome": "safe"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "tree_spec",
+        "nodes",
+        "question",
+        "choices",
+        1,
+        "match"
+      ]
+    ]
   }
 ]

@@ -53,7 +53,7 @@ jobs:
               working-directory: .
               run: |
                   python/.venv/bin/ruff check --config python/pyproject.toml scripts/prepare_sonar_coverage.py tests
-                  python/.venv/bin/mypy --strict --explicit-package-bases scripts/prepare_sonar_coverage.py tests/test_sonar_coverage.py tests/test_tooling_boundaries.py
+                  python/.venv/bin/mypy --strict --explicit-package-bases scripts/prepare_sonar_coverage.py tests/test_sonar_coverage.py tests/test_tooling_boundaries.py tests/test_distribution_stream.py
                   mkdir -p artifacts/tooling
                   python/.venv/bin/coverage run --rcfile=/dev/null --branch --data-file=artifacts/tooling/.coverage --source=scripts,python/scripts -m unittest discover -s tests -v
                   PYTHONPATH=python/src python/.venv/bin/coverage run --rcfile=/dev/null --branch --data-file=artifacts/tooling/.coverage --source=scripts,python/scripts --append python/scripts/export_authoring_schema.py typescript/src/authoringSchema.ts --check
@@ -146,23 +146,19 @@ jobs:
         name: Cross-language contract and artifact boundaries
         runs-on: ubuntu-latest
         timeout-minutes: 20
-        defaults:
-            run:
-                working-directory: .
         steps:
             - uses: actions/checkout@v7
-            - uses: actions/setup-node@v7
-              with:
-                  node-version: "24"
             - uses: actions/setup-python@v7
               with:
                   python-version: "3.12"
             - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
-            - run: npm install --global npm@11.21.2 --ignore-scripts && npm ci --ignore-scripts && npm run typecheck && npm run test:coverage && npm run build
-            - name: Locked binary dependencies and explicit source verification
-              working-directory: python
+            - name: Verify Python artifacts and mirrored authoring contract
+              working-directory: .
               run: |
+                  cd python
                   uv sync --frozen --extra dev --no-build --no-install-project
-                  PYTHONPATH=src .venv/bin/python -m pytest
                   .venv/bin/python -m build
-            - run: npm run check:distributions
+                  .venv/bin/python -m twine check dist/*
+                  cd ..
+                  PYTHONPATH=python/src python/.venv/bin/python python/scripts/export_authoring_schema.py typescript/src/authoringSchema.ts --check
+                  python/.venv/bin/python python/scripts/check_distributions.py --python-only

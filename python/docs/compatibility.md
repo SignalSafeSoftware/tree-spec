@@ -124,8 +124,8 @@ are finite and within `±MAX_AUTHORING_JSON_NUMBER` (`2^53 - 1`) to preserve
 interoperability with JavaScript; numeric strings and full-width ID strings stay
 strings. Bounds appear in exported schema and both validators reject overflow.
 Booleans remain booleans and are not coerced into numbers. Core wire_version,
-when present, must be integer 1. Python rejects an explicit Python/decoded-JSON
-float 1.0 for that integer field; JavaScript cannot distinguish numeric spellings
+when present, must be a supported integer revision (1, 2 or 3). Python rejects
+an explicit Python/decoded-JSON float 1.0 for that integer field; JavaScript cannot distinguish numeric spellings
 1 and 1.0 after parsing. This representational difference is intentional; neither
 API converts authored strings/booleans to integers. String bounds count Unicode
 code points in both validators. Nonfinite/cyclic/non-JSON extensions are rejected.
@@ -133,3 +133,9 @@ code points in both validators. Nonfinite/cyclic/non-JSON extensions are rejecte
 Validation is non-mutating. It is not a serialization/canonical-hash algorithm,
 resource quota, imported-document migration, or proof of graph/product readiness.
 Legacy runtime parsing and its prior opaque compatibility remain available.
+
+
+Exact response sets compare raw string identities, without Unicode normalization or
+locale collation. The mirrored response matrix includes reversed duplicate sets
+with distinct Unicode IDs. JS-only constructed object inspection has no JSON/Python
+wire representation; see the TypeScript compatibility guide for that boundary.

@@ -128,3 +128,10 @@ def test_prototype_like_node_id_is_an_ordinary_node() -> None:
     builder = TreeSpecBuilder.from_raw(raw)
     assert list(builder.spec.nodes) == ["__proto__"]
     assert lint_tree_spec(builder) == []
+
+
+def test_missing_inherited_name_is_not_a_declared_node():
+    issues = lint_tree_spec(TreeSpecBuilder.from_raw(load_fixture("invalid-inherited-node.json")))
+    codes = [issue.code for issue in issues]
+    assert "start_node_not_found" in codes
+    assert "transition_target_not_found" in codes

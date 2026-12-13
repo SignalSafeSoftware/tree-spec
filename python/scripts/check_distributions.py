@@ -10,13 +10,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main() -> None:
-    if len(sys.argv) != 1:
+    python_only = sys.argv[1:] == ["--python-only"]
+    if len(sys.argv) != 1 and not python_only:
         raise ValueError("Pass packed npm archive bytes on stdin; filesystem arguments are not accepted")
     typescript = {p.name: p.read_bytes() for p in (ROOT / "typescript/tests/fixtures").glob("*.json")}
     python = {p.name: p.read_bytes() for p in (ROOT / "python/tests/fixtures").glob("*.json")}
     if not typescript or typescript != python:
         raise ValueError("TreeSpec language fixtures have drifted")
-    check_npm_archive(sys.stdin.buffer)
+    if not python_only:
+        check_npm_archive(sys.stdin.buffer)
     wheels = list((ROOT / "python/dist").glob("*.whl"))
     sdists = list((ROOT / "python/dist").glob("*.tar.gz"))
     if not wheels or not sdists:

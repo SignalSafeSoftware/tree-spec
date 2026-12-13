@@ -1,13 +1,18 @@
-# Current npm release: @signalsafe/tree-spec 0.4.6
+# Current TreeSpec source and release evidence
 
-The trusted-publishing migration prepares patch `0.4.6` under immutable
-GitHub tag `ts-v0.4.6`. Current release and authentication instructions are in
-[RELEASING.md](../RELEASING.md); the migration uses GitHub Actions OIDC rather than
-a permanent npm publishing token. Runtime exports and dependency ranges are
-unchanged by this patch. Host adoption and Python releases remain independent.
+Source metadata identifies TypeScript and Python `0.4.7`; the private root workspace
+has version `0.0.0`. These are source identities, not a new registry publication
+receipt. Consult the existing dated receipts below for their exact released
+versions, and [RELEASING.md](../RELEASING.md) for the current npm OIDC and separate
+Python token publication procedures. Do not reseal, retag or reinterpret old
+artifacts as evidence for the current source.
 
-The release workflow is the source of publication evidence. This documentation
-follow-up does not reseal or republish an immutable package archive or move a tag.
+The evaluation implementation preserves both public package names, wire
+normalization and opaque data ownership. Exact answer identity and feedback patch
+validity now have explicit mirrored/regression coverage. TypeScript static lint,
+strict test compilation and meaningful installed consumers are independent gates.
+One full distribution archive gate and one narrower Python/schema gate preserve
+the required context names without rebuilding both languages in both jobs.
 
 ## Historical release and state record
 

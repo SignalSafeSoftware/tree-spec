@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,8 @@ test('propagates Python process failures and absent exit statuses', () => {
 test('direct CLI checks real packed artifacts and mirrored fixtures', () => {
     const script = fileURLToPath(new URL('../scripts/check-distributions.mjs', import.meta.url));
     const output = childProcess.execFileSync(process.execPath, [script], { encoding: 'utf8' });
-    assert.match(output, /Distribution boundaries and 16 shared wire fixtures passed/);
+    const count = readdirSync(new URL('../typescript/tests/fixtures/', import.meta.url)).filter(name => name.endsWith('.json')).length;
+    assert.match(output, new RegExp(`Distribution boundaries and ${count} shared wire fixtures passed`));
 });
 
 test('import works without a process entry path', () => {
