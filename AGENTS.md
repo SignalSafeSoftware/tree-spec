@@ -19,3 +19,23 @@ Follow `.codex/skills/ecosystem-release/SKILL.md`. Dependents use caret ranges o
 ## Consolidated repository
 
 TypeScript is built and published from `typescript/`; the root package is a private workspace for shared commands. Python is built and published from `python/`. Preserve registry names. Python 0.4 uses only the `tree_spec` namespace; migrate callers directly. TypeScript npm artifacts must never include Python source; Python wheel/sdist must never include TypeScript/React source. Run both language gates and `npm run check:distributions`. Use `ts-v*` and `py-v*` release tags independently.
+
+<!-- shared-sonar-policy:start -->
+
+## Required Sonar and dependency verification
+
+Before completing package code, configuration or dependency changes, read and
+follow the
+[shared Sonar code and dependency audit](.codex/skills/sonar-code-audit/SKILL.md).
+This is a required completion and merge check, even when CI and the quality
+gate pass.
+
+Use fresh evidence for the final revision and inspect code issues, security
+hotspots and the separate dependency-risk inventory, including new advisories
+against unchanged dependencies. Cover owned languages/manifests and
+direct/transitive production/development dependencies. Fix new in-scope findings
+or record a justified, properly reviewed disposition; explicitly report remaining
+risks and unavailable verification. Preserve stronger existing gates and run the
+owning package's required checks. A skill instruction or passing gate does not
+establish that the actual findings were reviewed.
+<!-- shared-sonar-policy:end -->
