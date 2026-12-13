@@ -2,7 +2,7 @@
 
 ## Implementation reconciliation — 2026-12-13
 
-This section supersedes the historical “reconcile before action” instructions below. The historical audit, pinned inventories, evidence and acceptance cards remain intact for traceability. All 16 findings were reconciled against the preserved local work plus current `origin/main` (`cc56635399ade82fb0a4d07bad827143a63ab70d`). Implementation took place in an isolated copy; the original checkout and its existing coverage evidence were preserved. Existing dependency-risk documentation, the current Python lock update, upstream license/release corrections, action pins and source-bound combined Sonar pipeline were retained. No public version, registry name, root API inventory or release tag changed.
+This section supersedes the historical “reconcile before action” instructions below. The historical audit, pinned inventories, evidence and acceptance cards remain intact for traceability. All 16 findings were reconciled against the preserved local work plus current `origin/main` (`cc56635399ade82fb0a4d07bad827143a63ab70d`). Implementation took place in an isolated copy; the original checkout and its existing coverage evidence were preserved. Existing dependency-risk documentation, upstream license/release corrections and the source-bound combined Sonar pipeline were retained. The clean publication branch excludes unrelated local dependency cooldown/action-pinning edits and preserves the upstream Python manifest/lock, whose resolved package graph matches the tested preserved graph. No public version, registry name, root API inventory or release tag changed.
 
 ### Finding dispositions and owning changes
 
@@ -32,7 +32,7 @@ Local environment: Node 24.16.0, owning npm 11.21.2, TypeScript 7.0.2, Python 3.
 | Executed check | Result and scope |
 | --- | --- |
 | `npm ci --ignore-scripts`; `npm run lint`; `npm run typecheck`; `npm run build` | Passed; strict source/examples/tests and genuine static lint. All existing resolved npm package versions retained. |
-| `npm run test:coverage` | 18 suites, 271 tests; statements 585/585, branches 644/644, functions 87/87 and lines 476/476 (100%). |
+| `npm run test:coverage` | 18 suites, 271 tests; final publication source statements 588/588, branches 648/648, functions 89/89 and lines 477/477 (100%). |
 | Python `.venv/bin/python -m pytest -q` | 228 tests; statements 576/576 and branches 160/160 (100%). |
 | Python `.venv/bin/ruff check src tests scripts`; `.venv/bin/mypy src/tree_spec`; `.venv/bin/bandit -r src scripts -q` | Passed; strict mypy covers eight implementation modules. Runtime tests are not represented as a blanket Python-test strict type gate. |
 | `npm run test:tooling`; root Ruff; `mypy --strict --explicit-package-bases scripts/prepare_sonar_coverage.py tests/test_sonar_coverage.py tests/test_tooling_boundaries.py tests/test_distribution_stream.py` | 22 Python and eight Node tests pass; Ruff and all four selected tooling files pass strict types. |
@@ -45,6 +45,8 @@ Local environment: Node 24.16.0, owning npm 11.21.2, TypeScript 7.0.2, Python 3.
 | `npm run publish:dry-run` | Attempted and rejected: npm reports version 0.4.7 is already published. No version bump or publication was performed to defeat this immutable-version guard. Normal pack/archive/install verification passed independently. |
 
 Local npm initially tried a non-writable host cache on one combined-check retry; rerunning with the explicit task-owned cache passed. No host cache ownership was changed. This is an environment retry, not a source-gate exception.
+
+The first hosted PR analysis reported five new findings: three own-key API suggestions, JSON traversal complexity, and an implicit string-sort reliability warning. The publication branch uses Node-19-compatible `Object.hasOwn`, separates JSON-container shape checking from traversal, and supplies an explicit raw code-unit comparator. Locale collation remains excluded from exact ID identity. Strict types, lint, the complete 271-test/100% coverage suite and the normal installed-package smoke all passed after these changes. Required hosted checks must qualify the updated commit before merge; no Sonar suppression, exclusion or gate setting was changed.
 
 Not claimed locally: full Node runtime/development and Python 3.13–3.15 matrices, live Sonar analysis, PR checks, host integrations, a new vulnerability scan, registry publication/readback or branch merge. The preserved current hosted matrices and combined Sonar gate must pass before merge. Required-status documentation is not proof of server configuration: the coordinating agent separately inspected active repository rules and confirmed both existing distribution names and all language contexts are required, with no configured bypass. Preserving both context names is deliberate; the narrower Python job performs substantive validation rather than an always-success placeholder.
 

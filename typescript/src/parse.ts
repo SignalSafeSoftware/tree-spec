@@ -36,6 +36,13 @@ function isJsonScalar(value: unknown): boolean {
     return value === null || typeof value === "boolean" || typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
 }
 
+function isJsonContainer(value: unknown): value is object {
+    if (Array.isArray(value)) return true;
+    if (!isRecord(value)) return false;
+    const prototype: object | null = Object.getPrototypeOf(value);
+    return prototype === null || Object.getPrototypeOf(prototype) === null;
+}
+
 function isJsonValue(value: unknown): value is JsonValue {
     type Frame = { value: unknown; exit: false } | { value: object; exit: true };
     const pending: Frame[] = [{ value, exit: false }];
@@ -49,11 +56,7 @@ function isJsonValue(value: unknown): value is JsonValue {
         }
         const current = frame.value;
         if (isJsonScalar(current)) continue;
-        if (!Array.isArray(current)) {
-            if (!isRecord(current)) return false;
-            const prototype: object | null = Object.getPrototypeOf(current);
-            if (prototype !== null && Object.getPrototypeOf(prototype) !== null) return false;
-        }
+        if (!isJsonContainer(current)) return false;
         if (ancestors.has(current)) return false;
         ancestors.add(current);
         pending.push({ value: current, exit: true });

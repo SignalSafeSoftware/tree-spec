@@ -133,7 +133,7 @@ export function lintTreeSpecGraph(raw: TreeSpecWire): TreeSpecIssue[] {
     if (Object.values(nodes).some(node => node.response?.type === "multiple") && raw.wire_version !== MULTIPLE_RESPONSE_WIRE_VERSION && raw.wire_version !== AUTOMATIC_NODE_WIRE_VERSION) issues.push({severity: "error", code: "unsupported_wire_version", message: "Multiple-selection responses require wire_version 2.", path: ["tree_spec", "wire_version"]});
     for (const [id, node] of Object.entries(nodes)) issues.push(...responseIssues(node, id));
 
-    if (!(Object.prototype.hasOwnProperty.call(nodes, raw.start_node))) {
+    if (!Object.hasOwn(nodes, raw.start_node)) {
         issues.push(graphIssue(
             "start_node_not_found",
             `Start node ${JSON.stringify(raw.start_node)} is not present in tree_spec.nodes.`,
@@ -217,7 +217,7 @@ function collectGraphEdges(raw: TreeSpecWire, nodes: GraphNodes, choiceIds: Read
         if (terminal) terminalSources.add(fromNodeId);
         lintTransitionOutcome(transition, path, terminal, issues);
 
-        if (!terminal && !(Object.prototype.hasOwnProperty.call(nodes, transition.to))) {
+        if (!terminal && !Object.hasOwn(nodes, transition.to)) {
             issues.push(graphIssue(
                 "transition_target_not_found",
                 `Transition target ${JSON.stringify(transition.to)} is not present in tree_spec.nodes.`,
@@ -304,7 +304,7 @@ function lintMissingTransitions(nodes: GraphNodes, transitionsBySource: Readonly
 }
 
 function lintReachability(startNode: string, nodes: GraphNodes, adjacency: ReadonlyMap<string, ReadonlySet<string>>, reverse: ReadonlyMap<string, ReadonlySet<string>>, terminalSources: ReadonlySet<string>, issues: TreeSpecIssue[]): void {
-    if (!(Object.prototype.hasOwnProperty.call(nodes, startNode))) return;
+    if (!Object.hasOwn(nodes, startNode)) return;
     const reachable = walkGraph([startNode], adjacency);
     for (const nodeId of Object.keys(nodes)) {
         if (reachable.has(nodeId)) continue;
