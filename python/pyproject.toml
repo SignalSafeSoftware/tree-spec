@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=84.2.1,<85", "wheel>=0.46,<1"]
+requires = ["setuptools>=84.2.1,<85", "wheel>=0.46.2,<1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -14,7 +14,7 @@ authors = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "pydantic>=2.11.3,<3"
+    "pydantic>=2.14.2,<3"
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
