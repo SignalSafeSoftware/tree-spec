@@ -1,0 +1,25 @@
+{
+  "wire_version": 1,
+  "start_node": "constructor",
+  "nodes": {
+    "s": {
+      "type": "prompt",
+      "prompt": "Choose",
+      "choices": [
+        {
+          "id": "done",
+          "label": "Done"
+        }
+      ]
+    }
+  },
+  "transitions": [
+    {
+      "from": [
+        "s",
+        "done"
+      ],
+      "to": "toString"
+    }
+  ]
+}

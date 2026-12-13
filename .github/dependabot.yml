@@ -5,7 +5,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  # Yarn workspaces: root yarn.lock owns the typescript/package.json dependencies.
+  # npm workspace: root package-lock.json owns the typescript/package.json dependencies.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

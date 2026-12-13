@@ -6,10 +6,11 @@ the `typescript/` npm release uses `ts-v<version>` independently.
 
 `ci.yml` calls `python.yml` and `typescript.yml` in parallel. Manual CI dispatch
 on `main` defaults to checks only; enable `publish_pypi` for Python.
-Python publishes only after its own required checks pass.
+Python publishes only after both language workflows and the combined quality gate pass.
 
 Configure a package-scoped `PYPI_API_TOKEN` repository or `pypi` environment secret.
-PyPI does not support trusted publishing from reusable workflows; this workflow
-therefore uses token authentication and disables trusted-publisher attestations.
-See [PyPI documentation](https://docs.pypi.org/trusted-publishers/troubleshooting/).
+The current root publisher uses that token and disables publisher attestations.
+This records this repository's authentication policy, not a general limitation of
+PyPI or reusable workflows. Preserve the configured environment and credential
+scope; do not replace it with npm's separate OIDC policy.
 No credential was created and no publication has been performed.

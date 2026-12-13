@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { END_NODE_ID } from "../src/constants";
 import { lintTreeSpecGraph } from "../src/lint";
@@ -108,4 +109,19 @@ describe("strict TreeSpec validation", () => {
             transitions: [terminal],
         })).toEqual([]);
     });
+});
+
+it('returns structured issues for non-JSON constructed extensions and inspection failure', () => {
+ const ordinary = {start_node:'s',nodes:{s:{type:'prompt',prompt:'Choose',choices:[{id:'done',label:'Done'}]}},transitions:[{from:['s','done'],to:'END',outcome:'safe'}]};
+ for(const value of [new Date('2026-01-01'), new Array(1)]) {
+  const result=parseTreeSpecWire({...ordinary,_ab:value});
+  expect(result.value).toBeNull();
+  expect(result.issues).toContainEqual(expect.objectContaining({code:'invalid_field_type',path:['tree_spec','_ab']}));
+ }
+ const unavailable=Object.defineProperty({},'start_node',{get(){throw new Error('Unavailable value');}});
+ expect(parseTreeSpecWire(unavailable)).toEqual({value:null,issues:[{severity:'error',code:'invalid_root',message:'TreeSpec input could not be inspected as JSON.',path:['tree_spec']}]});
+ const foreign: unknown = runInNewContext('({nested:true})');
+ expect(parseTreeSpecWire({...ordinary,_ab:foreign}).value?._ab).toEqual({nested:true});
+ const metadata: Record<string, unknown> = Object.create(null);metadata.label='JSON-compatible';
+ expect(parseTreeSpecWire({...ordinary,_meta:metadata}).value?._meta).toEqual(metadata);
 });

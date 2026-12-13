@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from typing import Any
+from collections.abc import MutableMapping
 from typing import cast
 from typing import Dict
 from typing import List
@@ -40,7 +41,7 @@ class MicroFeedback(BaseModel):
         """Return the feedback title truncated to 120 characters."""
         return (self.title or "")[:120]
 
-    def merge_into_dict(self, target: Dict[str, str]) -> None:
+    def merge_into_dict(self, target: MutableMapping[str, object]) -> None:
         """Merge feedback fields (key, title, body, takeaway, red_flags) into target dict."""
         data = self.model_dump(exclude_none=True)
         for k in ("key", "title", "body", "takeaway", "red_flags"):
@@ -161,23 +162,17 @@ class Transition(BaseModel):
 
     def apply_feedback_patch(self, set_data: "ReplaceSet") -> None:
         """Apply feedback patch data to this transition."""
-        if self.feedback:
-            # Update existing feedback with non-None values
-            if set_data.title is not None:
-                self.feedback.title = set_data.title
-            if set_data.body is not None:
-                self.feedback.body = set_data.body
-            if set_data.takeaway is not None:
-                self.feedback.takeaway = set_data.takeaway
-            if set_data.key is not None:
-                self.feedback.key = set_data.key
-            if set_data.red_flags is not None:
-                self.feedback.red_flags = set_data.red_flags
+        changes = set_data.model_dump(exclude_none=True)
+        if not changes:
+            return
+        current = self.feedback.model_dump(exclude_none=True) if self.feedback is not None else {}
+        candidate = MicroFeedback.model_validate({**current, **changes})
+        if self.feedback is None:
+            self.feedback = candidate
         else:
-            # Create new feedback from set_data
-            feedback_data = set_data.model_dump(exclude_none=True)
-            if feedback_data:
-                self.feedback = MicroFeedback(**feedback_data)
+            # Validate before mutating the existing object, preserving its identity.
+            for field in changes:
+                setattr(self.feedback, field, getattr(candidate, field))
 
 
 class ABVariant(BaseModel):

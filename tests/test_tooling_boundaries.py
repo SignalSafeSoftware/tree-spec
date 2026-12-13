@@ -77,6 +77,22 @@ class PackagingBoundaryTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "JavaScript implementation"):
                 distributions.reject_javascript([name])
 
+    def test_python_only_scope_checks_fixtures_and_real_artifact_members(self) -> None:
+        self.fixture("typescript")
+        self.fixture("python")
+        self.sdist(["example/README.md"])
+        self.wheel(["tree_spec/__init__.py", "tree_spec/py.typed"])
+        with (
+            patch.object(distributions, "ROOT", self.root),
+            patch.object(sys, "argv", ["check", "--python-only"]),
+            patch.object(distributions, "check_npm_archive") as npm_check,
+        ):
+            distributions.main()
+            npm_check.assert_not_called()
+            self.wheel(["tree_spec/__init__.py", "tree_spec/py.typed", "foreign.js"])
+            with self.assertRaisesRegex(ValueError, "JavaScript implementation"):
+                distributions.main()
+
     def test_sdist_requires_metadata_and_omits_tests(self) -> None:
         with self.assertRaisesRegex(SystemExit, "no sdist"):
             smoke.verify_sdist_contents(self.dist)

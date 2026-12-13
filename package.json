@@ -16,14 +16,14 @@
         "smoke:package": "npm run smoke:package --workspace @signalsafe/tree-spec",
         "publish:dry-run": "npm run publish:dry-run --workspace @signalsafe/tree-spec",
         "check:distributions": "node scripts/check-distributions.mjs",
-        "pack:local": "npm run pack:local --workspace @signalsafe/tree-spec"
-    },
-    "resolutions": {
-        "source-map-js": "^1.2.2"
+        "pack:local": "npm run pack:local --workspace @signalsafe/tree-spec",
+        "test:tooling": "python/.venv/bin/python -m unittest discover -s tests -v && node --test tests/tooling-distributions.test.mjs"
     },
     "devDependencies": {
-        "vitest": "5.1.2",
+        "@types/node": "24.13.3",
         "@vitest/coverage-v8": "5.1.2",
+        "oxlint": "1.94.0",
+        "vitest": "5.1.2",
         "vitest-fail-on-console": "0.10.1"
     }
 }

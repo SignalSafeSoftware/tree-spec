@@ -1,3 +1,4 @@
+import type { GraphPosition } from "./graphPosition.js";
 import { parseGraphPosition } from "./graphPosition.js";
 import { isRecord } from "./guards.js";
 
@@ -7,7 +8,7 @@ export const RENDER_HINTS_EDITOR_NS = "editor";
 /** Wire key for canvas coordinates under `render_hints.editor`. */
 export const GRAPH_POSITION_KEY = "graph_position";
 
-export type GraphPosition = { x: number; y: number };
+
 
 /** Read canvas position from `render_hints.editor.graph_position`. */
 export function readGraphPosition(

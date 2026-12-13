@@ -8,11 +8,11 @@ One repository owns both implementations of the TreeSpec wire contract.
 | PyPI `signalsafe-tree-spec` | `../python/` | `tree_spec` |
 
 Registry names, wire behavior and runtime support are preserved. Python 0.4 uses the generic `tree_spec` namespace.
-Coordinated compatible source versions: npm 0.4.5 and Python 0.4.5. Publication
+Coordinated compatible source versions: npm 0.4.7 and Python 0.4.7. Publication
 is a separate approved operation; the registry distributions remain independent.
 TypeScript and Python release independently; shared fixtures verify contract parity.
 Run the TypeScript gates below, then `cd ../python && uv sync --extra dev && uv run pytest && uv run python -m build`.
-From the root, `yarn check:distributions` audits both built archives and fixture parity.
+From the root, `npm run check:distributions` audits both built archives and fixture parity.
 See [Python usage](../python/README.md) and [release instructions](../RELEASING.md).
 
 ---
@@ -51,7 +51,7 @@ npm install @signalsafe/tree-spec
 
 For TypeScript consumers, use a normal modern ESM setup such as `module: "NodeNext"` and `moduleResolution: "NodeNext"` (or the equivalent bundler-compatible settings in your toolchain). The package ships built ESM + declarations in `dist/`.
 
-All README examples are strictly typed and are checked by `yarn typecheck`, which also runs `tsc --noEmit -p tsconfig.examples.json` for the example files.
+All README examples are strictly typed and are checked by `npm run typecheck`, which also runs `tsc --noEmit -p tsconfig.examples.json` for the example files.
 
 ## Repository
 
@@ -498,11 +498,11 @@ Cross-language fixture JSON should stay in sync in your product CI when wire rul
 Requires Node.js **>=19.0.0** to run the published package. CI installs the packed artifact with strict engine checks and tests parsing, validation, graph round-trips, and UUID generation on Node **19, 20, 21, 22, 23, and 24**, plus the exact **19.0.0** minimum. Development, unit tests, and coverage use Node **22/24** because the development tools have higher requirements; publishing uses Node **24**. Use Node **24** for local development. Node 19 is end-of-life; compatibility does not imply security support for that runtime.
 
 ```bash
-yarn install
-yarn build
-yarn test
-yarn typecheck          # includes tsconfig.examples.json
-yarn typecheck:examples
+npm ci --ignore-scripts
+npm run build
+npm test
+npm run typecheck          # includes tsconfig.examples.json
+npm run typecheck:examples
 ```
 
 ## Security

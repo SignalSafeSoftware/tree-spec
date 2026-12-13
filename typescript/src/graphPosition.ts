@@ -1,5 +1,5 @@
 import { isRecord } from "./guards.js";
-import type { GraphPosition } from "./renderHintsEditor.js";
+export type GraphPosition = { x: number; y: number };
 
 /** Shared validation for canvas positions in portable editor metadata. */
 export function parseGraphPosition(value: unknown): GraphPosition | undefined {

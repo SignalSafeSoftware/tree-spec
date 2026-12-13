@@ -107,8 +107,6 @@ jobs:
               with:
                   node-version: "24"
 
-            - name: Install npm with trusted publishing support
-              run: npm install --global npm@11.21.2 --ignore-scripts
             - name: Use owning npm version
               run: npm install --global npm@11.21.2 --ignore-scripts
 

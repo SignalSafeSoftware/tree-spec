@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as treeSpec from "../src/index";
 
+const publicApi: Record<string, unknown> = treeSpec;
+
 const EXPECTED_VALUES = [
     "END_NODE_ID",
     "LEGACY_END_NODE_ID",
@@ -24,10 +26,10 @@ const EXPECTED_FUNCTIONS = [
 describe("public barrel exports", () => {
     it("exposes documented runtime values and functions", () => {
         for (const name of EXPECTED_VALUES) {
-            expect(treeSpec[name]).toBeDefined();
+            expect(publicApi[name]).toBeDefined();
         }
         for (const name of EXPECTED_FUNCTIONS) {
-            expect(typeof treeSpec[name]).toBe("function");
+            expect(typeof publicApi[name]).toBe("function");
         }
     });
 
