@@ -10,7 +10,7 @@ Python implementation of the **TreeSpec wire contract**: Pydantic models, parsin
 | **Import path** | `tree_spec` |
 | **GitHub** | [SignalSafeSoftware/tree-spec](https://github.com/SignalSafeSoftware/tree-spec/tree/main/python) |
 | **Python** | 3.12+ (`requires-python >=3.12,<4.0`) |
-| **Runtime dependency** | Pydantic v2 (`pydantic>=2.11.3,<3`) |
+| **Runtime dependency** | Pydantic v2 (`pydantic>=2.14.2,<3`) |
 
 > **License:** MIT — see [LICENSE](./LICENSE). See [SECURITY.md](./SECURITY.md) for vulnerability reporting.
 
