@@ -10,6 +10,12 @@ when workflows, package managers, default branches or publishing methods change.
   manifests and workflows. Keep documented compatibility ignores; a major upgrade
   requires its normal coordinated migration.
 - Every pull request runs `Dependency review`: GitHub dependency review (new high/critical vulnerabilities in runtime, development and unknown scopes).
+- Every CI run also audits the complete npm graph at every advisory severity and
+  every registry version in the Python lock, including platform-specific and
+  development dependencies. The required combined quality gate depends on this
+  audit, so newly disclosed advisories against unchanged dependencies also fail
+  verification. These advisory tools complement the separate SonarCloud
+  dependency-risk and hotspot review; they do not establish license clearance.
 - The default branch (`main`) uses the `Dependency protection`
   repository ruleset: pull requests, resolved conversations and required checks;
   deletion and force pushes are blocked. No routine bypass is configured.

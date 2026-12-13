@@ -44,16 +44,55 @@ jobs:
             pull-requests: read
         uses: ./.github/workflows/dependency-review.yml
 
+    dependency-audit:
+        name: Full dependency advisory audit
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: "24"
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: "3.12"
+            - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+            - name: Audit the complete npm graph
+              run: |
+                  npm install --global npm@11.21.2 --ignore-scripts
+                  npm ci --ignore-scripts
+                  npm audit --audit-level=low --include=dev --include=optional --include=peer
+            - name: Audit every locked Python registry version
+              run: |
+                  python - <<'PY'
+                  import os
+                  from pathlib import Path
+                  import tomllib
+
+                  lock = tomllib.loads(Path("python/uv.lock").read_text())
+                  requirements = Path(os.environ["RUNNER_TEMP"]) / "tree-spec-audit.txt"
+                  requirements.write_text("".join(
+                      f"{package['name']}=={package['version']}\n"
+                      for package in lock["package"] if "registry" in package["source"]
+                  ))
+                  PY
+                  uv tool run --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
+
     combined-scan:
         name: Combined TreeSpec quality gate
-        needs: [typescript, python]
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        needs: [typescript, python, dependency-audit]
+        if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
             contents: read
             pull-requests: write
         steps:
+            - name: Require language and dependency checks
+              if: needs.typescript.result != 'success' || needs.python.result != 'success' || needs.dependency-audit.result != 'success'
+              run: |
+                  echo "::error::Language and complete dependency checks must all succeed."
+                  exit 1
             - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
