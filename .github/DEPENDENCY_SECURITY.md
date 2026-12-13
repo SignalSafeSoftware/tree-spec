@@ -71,3 +71,13 @@ OIDC credentials. A successful tagged OIDC publication was verified during the
 November 2026 migration. npm publishing jobs do not read `NPM_TOKEN` or
 `NODE_AUTH_TOKEN` secrets. Keep registry-install credentials separate from
 publishing and never restore a permanent publish token as a fallback.
+
+## Pydantic security minimum — 2026-12-13
+
+The declared Pydantic floor is now 2.14.2 for the maintainer's
+[aliased-field validation fix](https://github.com/pydantic/pydantic/security/advisories/GHSA-3r8g-cqwr-jr29)
+and [JSON validation fix](https://github.com/pydantic/pydantic/security/advisories/GHSA-qpmf-fgh3-ff25).
+The frozen runtime remains 2.14.3. Wire fixtures and owning model source are unchanged;
+normal installed artifacts and current CI verify the tightened dependency metadata.
+
+The build-system Wheel minimum is 0.46.2, excluding the versions affected by [CVE-2026-24049](https://github.com/pypa/wheel/security/advisories/GHSA-8rrh-rw8j-w5fx). The current normal build uses an already fixed tool version; this also makes the declared minimum safe.

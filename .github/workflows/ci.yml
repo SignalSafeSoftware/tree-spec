@@ -76,7 +76,7 @@ jobs:
                       for package in lock["package"] if "registry" in package["source"]
                   ))
                   PY
-                  uv tool run --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
 
     combined-scan:
         name: Combined TreeSpec quality gate
