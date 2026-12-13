@@ -20,7 +20,7 @@
         "test:tooling": "python/.venv/bin/python -m unittest discover -s tests -v && node --test tests/tooling-distributions.test.mjs"
     },
     "devDependencies": {
-        "@types/node": "24.13.3",
+        "@types/node": "26.6.12",
         "@vitest/coverage-v8": "5.1.2",
         "oxlint": "1.97.0",
         "vitest": "5.1.2",
