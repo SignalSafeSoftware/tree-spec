@@ -156,7 +156,7 @@ jobs:
               run: |
                   uv sync --frozen --extra dev --no-build --no-install-project
                   PYTHONPATH=src .venv/bin/python -m pytest
-                  .venv/bin/python -m build
+                  .venv/bin/python -m build --no-isolation
             - run: npm run check:distributions
             - name: Measure actual JavaScript distribution checker
               run: |

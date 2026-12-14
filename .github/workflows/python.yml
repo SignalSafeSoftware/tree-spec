@@ -39,7 +39,7 @@ jobs:
                   uv venv --seed
                   uv export --extra dev --frozen --no-emit-project -o requirements-dev.txt
                   .venv/bin/python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements-dev.txt
-                  .venv/bin/python -m pip install --no-deps -e .
+                  .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
 
             - name: Ruff
               if: matrix.python-version == '3.12'
@@ -98,7 +98,7 @@ jobs:
                   uv venv --seed
                   uv export --extra dev --frozen --no-emit-project -o requirements-dev.txt
                   .venv/bin/python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements-dev.txt
-                  .venv/bin/python -m pip install --no-deps -e .
+                  .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
 
             - name: Pytest with coverage
               run: .venv/bin/python -m pytest -q --cov-report=xml
@@ -137,9 +137,38 @@ jobs:
                   uv venv --seed
                   uv export --extra dev --frozen --no-emit-project -o requirements-dev.txt
                   .venv/bin/python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements-dev.txt
-                  .venv/bin/python -m pip install --no-deps -e .
+                  .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
 
             - name: Smoke-test wheel artifact
+              run: .venv/bin/python scripts/smoke_package.py
+
+    builder-cohorts:
+        name: Audited builder (${{ matrix.python-version }}, ${{ matrix.builder }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                python-version: ["3.12", "3.13", "3.14", "3.15"]
+                builder: [locked, minimum]
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: ${{ matrix.python-version }}
+            - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+            - name: Install the frozen binary builder graph
+              run: uv sync --frozen --extra dev --no-build --no-install-project
+            - name: Select the declared minimum builder versions
+              if: matrix.builder == 'minimum'
+              run: |
+                  uv pip install --python .venv/bin/python --only-binary=:all: setuptools==84.2.1 wheel==0.46.2
+            - name: Audit the actual graph before executing the builder
+              run: |
+                  uv pip check --python .venv/bin/python
+                  site_packages="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --progress-spinner off --path "$site_packages"
+            - name: Verify normal archives and their locked installed consumer
               run: .venv/bin/python scripts/smoke_package.py
 
     distributions:
@@ -157,7 +186,7 @@ jobs:
               run: |
                   cd python
                   uv sync --frozen --extra dev --no-build --no-install-project
-                  .venv/bin/python -m build
+                  .venv/bin/python -m build --no-isolation
                   .venv/bin/python -m twine check dist/*
                   cd ..
                   PYTHONPATH=python/src python/.venv/bin/python python/scripts/export_authoring_schema.py typescript/src/authoringSchema.ts --check
