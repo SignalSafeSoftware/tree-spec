@@ -23,8 +23,8 @@ const graph = decompileTreeSpec(legacyOptionsWire);
 
 // Expected output:
 // [ { id: "go", label: "Continue" } ]
-console.log(graph.nodes.start?.choices);
+console.log(graph.nodes.start.choices);
 
 // Expected output:
 // true
-console.log(graph.transitions[0]?.toNodeId === END_NODE_ID);
+console.log(graph.transitions[0].toNodeId === END_NODE_ID);

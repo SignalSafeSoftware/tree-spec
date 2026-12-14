@@ -57,7 +57,7 @@
     "prepublishOnly": "npm run build",
     "prepare": "npm run build",
     "test": "npm run build && vitest run --configLoader native --no-cache",
-    "test:coverage": "npm run test -- --coverage"
+    "test:coverage": "npm run test -- --coverage && node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration-contract.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

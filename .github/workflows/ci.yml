@@ -64,30 +64,30 @@ jobs:
                   npm audit --audit-level=info --include=dev --include=optional --include=peer
             - name: Audit every locked Python registry version
               run: |
-                  python - <<'PY'
-                  import os
-                  from pathlib import Path
-                  import tomllib
-
-                  lock = tomllib.loads(Path("python/uv.lock").read_text())
-                  requirements = Path(os.environ["RUNNER_TEMP"]) / "tree-spec-audit.txt"
-                  requirements.write_text("".join(
-                      f"{package['name']}=={package['version']}\n"
-                      for package in lock["package"] if "registry" in package["source"]
-                  ))
-                  PY
-                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
+                  python scripts/ci_quality.py audit
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --no-deps --disable-pip --progress-spinner off -r .codex/skills/sonar-code-audit/requirements.txt
 
     combined-scan:
         name: Combined TreeSpec quality gate
         needs: [typescript, python, dependency-audit]
-        if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
             contents: read
             pull-requests: write
         steps:
+            - name: Require a trusted analysis context
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+                  REPOSITORY: ${{ github.repository }}
+              run: |
+                  if [ "$EVENT_NAME" = pull_request ] && [ "$HEAD_REPOSITORY" != "$REPOSITORY" ]; then
+                      echo '::error::Complete package verification requires trusted exact-revision Sonar analysis.'
+                      exit 1
+                  fi
             - name: Require language and dependency checks
               if: needs.typescript.result != 'success' || needs.python.result != 'success' || needs.dependency-audit.result != 'success'
               run: |
@@ -115,14 +115,78 @@ jobs:
               with:
                   name: coverage-tooling-js
                   path: artifacts/tooling-js
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: "24"
+            - name: Install locked analysis inputs
+              run: |
+                  npm install --global npm@11.21.2 --ignore-scripts
+                  npm ci --ignore-scripts
             - name: Validate coverage source paths
               run: python scripts/prepare_sonar_coverage.py
+            - name: Verify shared completion policy with complete branch coverage
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/tree-spec-sonar-policy.coverage
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+            - name: Record the actual analyzed checkout
+              id: source
+              env:
+                  REF_TYPE: ${{ github.ref_type }}
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+                  SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+              run: |
+                  test -n "$SONAR_TOKEN"
+                  revision=$(git rev-parse HEAD)
+                  if [ "$REF_TYPE" = tag ]; then
+                      git fetch --no-tags origin "refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH"
+                      test "$revision" = "$(git rev-parse "refs/remotes/origin/$DEFAULT_BRANCH")" || {
+                          echo '::error::Tag analysis requires the current fetched default-branch revision.'
+                          exit 1
+                      }
+                  fi
+                  echo "revision=$revision" >> "$GITHUB_OUTPUT"
             - name: Scan both languages and wait for quality gate
               uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
               with:
-                  args: -Dsonar.qualitygate.wait=true
+                  args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ steps.source.outputs.revision }}
               env:
                   SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+            - name: Require complete native and exact-analysis Sonar evidence
+              env:
+                  SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+                  SONAR_READ_TOKEN: ${{ secrets.SONAR_READ_TOKEN }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+                  BRANCH_NAME: ${{ github.ref_name }}
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+                  REF_TYPE: ${{ github.ref_type }}
+                  SOURCE_REVISION: ${{ steps.source.outputs.revision }}
+              run: |
+                  if [ -n "$PR_NUMBER" ]; then
+                      set -- --pull-request "$PR_NUMBER"
+                  else
+                      if [ "$REF_TYPE" = tag ]; then BRANCH_NAME=$DEFAULT_BRANCH; fi
+                      set -- --branch "$BRANCH_NAME"
+                  fi
+                  python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_tree-spec-ts "$@" --default-branch "$DEFAULT_BRANCH" --revision "$SOURCE_REVISION"
+            - name: Preserve the complete verification evidence
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: treespec-sonar-verification-${{ github.sha }}
+                  path: |
+                      sonar-verification.json
+                      .scannerwork/report-task.txt
+                      coverage/sonar-policy.xml
+                      typescript/coverage/
+                      python/coverage.xml
+                      artifacts/tooling/coverage.xml
+                      artifacts/tooling-js/lcov.info
+                  if-no-files-found: warn
 
     publish-npm:
         permissions:
@@ -155,16 +219,14 @@ jobs:
             - name: Verify artifact before publish
               run: npm run smoke:package
 
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: "3.12"
+
             - name: Verify npm release tag version
               if: github.ref_type == 'tag'
               run: |
-                  node --input-type=module - <<'JS'
-                  import { readFileSync } from 'node:fs';
-                  const { version } = JSON.parse(readFileSync('typescript/package.json', 'utf8'));
-                  if (process.env.GITHUB_REF_NAME !== `ts-v${version}`) {
-                      throw new Error('npm release tag must match typescript/package.json version');
-                  }
-                  JS
+                  python3 scripts/ci_quality.py npm-tag
 
             - name: Check package version
               run: node -e "const p=require('./typescript/package.json'); console.log(p.name, p.version)"
@@ -205,13 +267,7 @@ jobs:
             - name: Verify Python release tag version
               if: github.ref_type == 'tag'
               run: |
-                  python - <<'PYCODE'
-                  import os
-                  from pathlib import Path
-                  version = Path('src/tree_spec/VERSION').read_text().strip()
-                  if os.environ['GITHUB_REF_NAME'] != f'py-v{version}':
-                      raise SystemExit('Python release tag must match python/src/tree_spec/VERSION')
-                  PYCODE
+                  python ../scripts/ci_quality.py pypi-tag
 
             - name: Build distributions
               run: |

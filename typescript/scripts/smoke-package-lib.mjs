@@ -12,8 +12,7 @@ const REQUIRED_EXPORTS = [
 const REQUIRED_MEMBERS = ['package.json', 'README.md', 'LICENSE', 'dist/index.js', 'dist/index.d.ts'];
 
 /** Verify TreeSpec through its normal dependency-free artifact and public root. */
-export function runSmokePackage() {
-    const root = fileURLToPath(new URL('../', import.meta.url));
+export function runSmokePackage(root = fileURLToPath(new URL('../', import.meta.url))) {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies, undefined, 'TreeSpec runtime must remain dependency-free');
     const npmCli = process.env.npm_execpath;

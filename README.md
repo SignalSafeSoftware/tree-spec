@@ -65,3 +65,18 @@ The source map dependency range is resolved by npm's committed lock, not Yarn-on
 `resolutions`. No resolved existing dependency was changed when removing that unused
 metadata. The TypeScript lint command uses its own development-only Oxlint rules,
 and typecheck also compiles all TypeScript tests under the strict test project.
+
+The combined completion job requires fresh, exact-revision Sonar evidence after
+both language workflows and full dependency audits pass. It checks all active
+findings (including Accepted), hotspot review, overall/new dependency risks and
+raw overall/new coverage counts. Missing credentials, skipped trusted analysis or
+unavailable inventories fail completion.
+
+TypeScript coverage includes the public examples and reusable npm smoke checker.
+Its executable Vitest configuration has a separate native Node coverage contract;
+Python runtime and quality tooling retain their separate branch-covered reports.
+`sonar-coverage.json` reconciles tracked executable files with those reports. The
+two declaration-only TypeScript modules and assertion-only smoke entrypoint are
+recorded explicitly; reusable package verification logic remains covered source.
+The Python audit exports every frozen registry version and distribution hash,
+including development and other-platform artifacts, before the strict audit.

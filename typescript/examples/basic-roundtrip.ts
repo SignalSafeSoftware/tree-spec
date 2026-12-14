@@ -32,7 +32,7 @@ const issues = lintTreeSpecWire(roundTrip);
 
 // Expected output:
 // [ { id: "inspect", label: "Inspect sender" } ]
-console.log(graph.nodes.start?.choices);
+console.log(graph.nodes.start.choices);
 
 // Expected output:
 // [ { from: ["start", "inspect"], to: "END", outcome: "safe" } ]

@@ -24,18 +24,22 @@ const raw: unknown = {
     ],
 };
 
-// The guard only checks for the basic TreeSpec-shaped envelope.
-if (!isTreeSpecWire(raw)) {
-    throw new Error(
-        "Expected the payload to satisfy the minimal TreeSpec guard.",
-    );
-}
+export function validateExampleInput(value: unknown) {
+    // The guard only checks for the basic TreeSpec-shaped envelope.
+    if (!isTreeSpecWire(value)) {
+        throw new Error(
+            "Expected the payload to satisfy the minimal TreeSpec guard.",
+        );
+    }
 
-// Linting performs the deeper structural checks, including END/outcome rules.
-const issues = lintTreeSpecWire(raw);
-if (issues.length > 0) {
-    throw new Error(JSON.stringify(issues));
+    // Linting performs the deeper structural checks, including END/outcome rules.
+    const issues = lintTreeSpecWire(value);
+    if (issues.length > 0) {
+        throw new Error(JSON.stringify(issues));
+    }
+    return value;
 }
+const wire = validateExampleInput(raw);
 
 // `LEGACY_END_NODE_ID` is accepted by the linter even though consumers usually normalize to `END`.
 // Expected output:
@@ -44,4 +48,4 @@ console.log(END_NODE_ID);
 
 // Expected output:
 // __END__
-console.log(raw.transitions[0]?.to);
+console.log(wire.transitions[0].to);
