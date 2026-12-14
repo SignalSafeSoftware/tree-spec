@@ -6,12 +6,13 @@ The npm package `@signalsafe/tree-spec` uses trusted publishing from
 `SignalSafeSoftware/tree-spec`, workflow `ci.yml`. The connection permits
 `npm publish` and staged publishing; separate dist-tag management is not granted.
 Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
-`id-token: write` permission. Reusable workflow callers also grant this permission.
+`id-token: write` permission. The npm publisher is a direct job in `ci.yml`.
 No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
 
-For this migration, release `0.4.6` with immutable tag `ts-v0.4.6`
-after the migration PR and all required checks pass. Publish only through the
-workflow after merging the reviewed commit; do not move an existing release tag.
+The earlier npm OIDC migration named `0.4.6` and `ts-v0.4.6` as its release
+candidate. That historical plan does not authorize another publication or moving
+an existing release tag. Future explicitly authorized releases must use their
+reviewed current versions and publish only after merging and passing all checks.
 Existing quality gates, package smoke checks and approved-archive checks remain
 required wherever configured. Python releases and dependency-install credentials
 are independent of this npm authentication change.
@@ -54,8 +55,8 @@ Both language fixtures and distribution boundaries must pass before release.
 
 Update `typescript/package.json` and `typescript/CHANGELOG.md`. The CI workflow
 publishes only after both language quality workflows and the combined Sonar quality
-gate succeed. Same-repository PRs run the combined scan; fork PRs skip it and
-cannot publish. Use the configured npm trusted publisher and short-lived GitHub Actions OIDC credentials; do not configure a permanent npm publishing token.
+gate succeed. Same-repository PRs run the combined scan; an untrusted fork context
+fails complete verification and cannot publish. Use the configured npm trusted publisher and short-lived GitHub Actions OIDC credentials; do not configure a permanent npm publishing token.
 
 An explicitly requested release can use `ts-v<typescript/package.json version>`
 or manual CI dispatch on `main` with `publish_npm` enabled. Manual dispatch defaults
@@ -66,8 +67,34 @@ inside `typescript/`, after building and checking the package.
 
 Update `python/src/tree_spec/VERSION` and `python/CHANGELOG.md`. The Python workflow publishes
 only for `py-v<python/src/tree_spec/VERSION>` or manual CI dispatch on `main` with `publish_pypi` enabled,
-after all required jobs pass. Configure a package-scoped `PYPI_API_TOKEN` secret
-in the repository or `pypi` environment. Only `python/dist/` is uploaded to PyPI.
+after all required jobs pass. Only the current Python wheel and sdist built under
+`python/dist/` are eligible for upload.
+
+Configure the PyPI trusted publisher for `signalsafe-tree-spec` with GitHub owner
+`SignalSafeSoftware`, repository `tree-spec`, workflow filename `ci.yml` and
+environment `pypi`. The reusable `python.yml` child remains quality-only.
+After the combined gate, the read-only `build-pypi` job verifies its checkout
+revision and release tag, builds with the frozen tools, runs Twine and stages only
+one regular wheel and one regular sdist with the expected package name/version.
+It uploads those two files as an immutable artifact bound to this workflow run.
+
+The direct `publish-pypi` job receives narrowly scoped `id-token: write` and the
+`pypi` environment. It downloads only the producer's artifact ID into `release/`
+with digest mismatches treated as errors, then invokes the pinned PyPA action.
+A missing artifact ID fails closed; it cannot select all workflow artifacts.
+No project checkout, dependency installation or build runs with the publishing
+permission. PyPA uses short-lived OIDC credentials and its default attestations;
+no `PYPI_API_TOKEN` publishing secret or credential precheck is required.
+
+The artifact name includes the source SHA and workflow attempt, so a full workflow
+rerun creates a distinct immutable artifact. A publisher-only retry reuses the
+original checked producer ID rather than discovering artifacts by name.
+
+Workflow configuration and the registry trusted-publisher connection are separate.
+Verify the exact registry connection before an authorized release, then record the
+successful OIDC upload and downloaded artifact hashes. A skipped publisher does
+not verify registry authentication. This OIDC migration does not authorize a
+new release, tag or publication, or removal of existing registry credentials.
 
 Repository consolidation does not authorize a release, tag, push or publication.
 
@@ -96,12 +123,13 @@ and `publish_pypi` flags (default false); `ts-v*` selects npm and `py-v*` select
 PyPI. Existing exact tag/version checks remain. Publisher failures remain visible
 independently; check registries before retrying a partial release.
 
-The PyPI publisher retains package-scoped `PYPI_API_TOKEN`, the `pypi` environment,
-`python/` command working directory and `python/dist/` upload path. An environment
-secret of the same name takes precedence. npm uses OIDC trusted publishing from `typescript/`. The former token-based npm
-configuration in the original migration is historical. Moving publishers does not
-authorize restoring a permanent publishing token or
-authorize a release; no tags or publication are part of this CI migration.
+The PyPI build retains the `python/` command working directory and `python/dist/`
+output boundary. Its separate publisher retains the `pypi` environment and uploads
+only the checked artifact contents from `release/` using its own OIDC connection.
+npm uses its separate OIDC connection from `typescript/`; both
+connections identify the owning `ci.yml` workflow. The former token-based
+publishing configuration is historical. Neither authentication migration
+authorizes a release; no tags or publication are part of this CI migration.
 
 Dependabot checks GitHub Actions at `/`, the npm workspace at `/` (where
 `package-lock.json` lives), and the Python uv project at `/python`, all weekly. Adding
