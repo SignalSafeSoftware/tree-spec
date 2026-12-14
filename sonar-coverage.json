@@ -1,0 +1,17 @@
+{
+  "reports": [
+    "typescript/coverage/lcov.info",
+    "typescript/coverage/configuration.lcov",
+    "python/coverage.xml",
+    "artifacts/tooling/coverage.xml",
+    "artifacts/tooling-js/lcov.info",
+    "coverage/sonar-policy.xml"
+  ],
+  "nonExecutable": {
+    "typescript/src/types.ts": "Declaration-only TypeScript interfaces and type aliases; TypeScript emits no executable implementation.",
+    "typescript/src/index.ts": "Static public export declarations only; no authored expression or function body is coverable. Installed public-root consumers verify the exported bindings."
+  },
+  "testHarnesses": {
+    "typescript/scripts/smoke-package.mjs": "Installed-package consumer test entrypoint only; delegates all reusable verification implementation to the separately covered smoke-package-lib.mjs."
+  }
+}

@@ -121,7 +121,7 @@ class PackagingBoundaryTests(unittest.TestCase):
         with patch.object(smoke, "ROOT", self.root / "python"), patch.object(smoke, "run") as run:
             with self.assertRaisesRegex(SystemExit, "no wheel"):
                 smoke.main()
-            run.assert_called_once_with([sys.executable, "-m", "build"])
+            run.assert_called_once_with([sys.executable, "-m", "build", "--no-isolation"])
 
     def test_smoke_cleans_temporary_environment_after_install_failure(self) -> None:
         environment = self.root / "environment"

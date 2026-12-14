@@ -29,6 +29,9 @@ class CoveragePathsTest(unittest.TestCase):
         (self.languages["tooling"] / "check.mjs").write_text("export const checked = true;\n")
         (self.languages["tooling"] / "prepare_sonar_coverage.py").write_text("checked = True\n")
         (self.languages["typescript"] / "parse.ts").write_text("export const valid = true;\n")
+        (self.root / "typescript/vitest.config.ts").write_text("export default {};\n")
+        (self.root / "typescript/examples").mkdir()
+        (self.root / "typescript/examples/usage.ts").write_text("export const example = 1;\n")
         (self.languages["python"] / "__init__.py").write_text("valid = True\n")
         self.enterContext(patch.object(coverage, "ROOT", self.root))
         self.enterContext(patch.object(coverage, "LANGUAGES", self.languages))
@@ -36,6 +39,8 @@ class CoveragePathsTest(unittest.TestCase):
     def test_reports_resolve_to_authored_repository_paths(self) -> None:
         lcov = self.root / "typescript/coverage/lcov.info"
         lcov.write_text("TN:\nSF:src/parse.ts\nDA:1,1\nend_of_record\n")
+        (self.root / "typescript/coverage/configuration.lcov").write_text(
+            "SF:vitest.config.ts\nDA:1,1\nend_of_record\n")
         xml = self.root / "python/coverage.xml"
         xml.write_text('<coverage><sources><source>/old/runner</source></sources><packages>'
                        '<package><classes><class filename="src/tree_spec/__init__.py"><lines>'
@@ -53,6 +58,9 @@ class CoveragePathsTest(unittest.TestCase):
         with patch("sys.argv", ["prepare_sonar_coverage.py"]):
             coverage.main()
         self.assertIn("SF:typescript/src/parse.ts", lcov.read_text())
+        self.assertIn("SF:typescript/vitest.config.ts",
+                      (self.root / "typescript/coverage/configuration.lcov").read_text())
+        self.assertEqual(coverage.checked_path("typescript", "examples/usage.ts"), "typescript/examples/usage.ts")
         tree = ET.parse(xml)
         self.assertEqual(tree.findtext("sources/source"), ".")
         entry = tree.find(".//class")

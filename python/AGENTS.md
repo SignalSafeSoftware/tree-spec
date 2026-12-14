@@ -10,7 +10,7 @@
 
 ## Quality gates
 
-Run `uv sync --frozen --extra dev`, `uv run pytest` (coverage must stay at 100%) and `uv run python -m build` for every change. Run `uv run ruff check .` and `uv run mypy src/tree_spec` for Python changes and `bandit` when touching parsing or models.
+Run `uv sync --frozen --extra dev --no-build --no-install-project`, `uv pip install --no-build-isolation --no-deps -e .`, `PYTHONPATH=src uv run --no-sync pytest` (coverage must stay at 100%) and `uv run --no-sync python -m build --no-isolation` for every change. Run `uv run --no-sync ruff check .` and `uv run --no-sync mypy src/tree_spec` for Python changes and `bandit` when touching parsing or models.
 
 ## Releases
 

@@ -11,7 +11,7 @@ Registry names, wire behavior and runtime support are preserved. Python 0.4 uses
 Coordinated compatible source versions: npm 0.4.7 and Python 0.4.7. Publication
 is a separate approved operation; the registry distributions remain independent.
 TypeScript and Python release independently; shared fixtures verify contract parity.
-Run the TypeScript gates below, then `cd ../python && uv sync --extra dev && uv run pytest && uv run python -m build`.
+Run the TypeScript gates below, then `cd ../python && uv sync --frozen --extra dev --no-build --no-install-project && uv pip install --no-build-isolation --no-deps -e . && uv run --no-sync pytest && uv run --no-sync python -m build --no-isolation`.
 From the root, `npm run check:distributions` audits both built archives and fixture parity.
 See [Python usage](../python/README.md) and [release instructions](../RELEASING.md).
 
@@ -51,7 +51,9 @@ npm install @signalsafe/tree-spec
 
 For TypeScript consumers, use a normal modern ESM setup such as `module: "NodeNext"` and `moduleResolution: "NodeNext"` (or the equivalent bundler-compatible settings in your toolchain). The package ships built ESM + declarations in `dist/`.
 
-All README examples are strictly typed and are checked by `npm run typecheck`, which also runs `tsc --noEmit -p tsconfig.examples.json` for the example files.
+All README examples are strictly typed and are checked by `npm run typecheck`.
+Both that command and `npm run typecheck:examples` first build the public declarations,
+then check example imports against the package's normal exported types.
 
 ## Repository
 

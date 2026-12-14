@@ -21,12 +21,15 @@ def source_hashes(language: str) -> dict[str, str]:
     if language == "tooling":
         suffixes.add(".mjs")
     roots = [LANGUAGES[language]]
+    if language == "typescript":
+        suffixes.add(".mjs")
+        roots.extend([ROOT / "typescript/examples", ROOT / "typescript/scripts", ROOT / "typescript/vitest.config.ts"])
     if language == "tooling":
         roots.append(ROOT / "python/scripts")
     return {
         path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for source in roots
-        for path in sorted(source.rglob("*"))
+        for path in ([source] if source.is_file() else sorted(source.rglob("*")))
         if path.is_file() and path.suffix in suffixes
     }
 
@@ -43,7 +46,7 @@ def checked_path(language: str, filename: str) -> str:
     if relative.is_absolute() or ".." in relative.parts:
         raise ValueError(f"Unsafe {language} coverage path: {filename}")
     if language == "typescript":
-        if not filename.startswith("src/"):
+        if not filename.startswith(("src/", "examples/", "scripts/")) and filename != "vitest.config.ts":
             raise ValueError(f"Unexpected TypeScript coverage path: {filename}")
         candidate = ROOT / "typescript" / relative
     elif language == "python":
@@ -61,13 +64,15 @@ def checked_path(language: str, filename: str) -> str:
 
 
 def normalize_lcov(language: str = "typescript") -> int:
-    reports = {"typescript": "typescript/coverage/lcov.info", "tooling": "artifacts/tooling-js/lcov.info"}
+    reports = {"typescript": "typescript/coverage/lcov.info", "configuration": "typescript/coverage/configuration.lcov",
+               "tooling": "artifacts/tooling-js/lcov.info"}
     report = ROOT / reports[language]
     lines = report.read_text().splitlines()
     count = 0
     for index, line in enumerate(lines):
         if line.startswith("SF:"):
-            lines[index] = "SF:" + checked_path(language, line[3:])
+            owner = "typescript" if language == "configuration" else language
+            lines[index] = "SF:" + checked_path(owner, line[3:])
             count += 1
     if not count:
         raise ValueError("TypeScript coverage has no source entries")
@@ -108,7 +113,8 @@ def main() -> None:
     js_manifest = ROOT / "artifacts/tooling-js/source-sha256.json"
     if json.loads(js_manifest.read_text()) != source_hashes("tooling"):
         raise ValueError("JavaScript coverage producer source byte mismatch")
-    print(f"Normalized reports: {normalize_lcov()} TypeScript, {normalize_xml()} Python sources, "
+    print(f"Normalized reports: {normalize_lcov()} TypeScript, {normalize_lcov('configuration')} configuration, "
+          f"{normalize_xml()} Python sources, "
           f"{normalize_xml('tooling')} Python tooling, {normalize_lcov('tooling')} JavaScript tooling sources")
 
 

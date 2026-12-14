@@ -49,15 +49,15 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "oxlint --deny-warnings --report-unused-disable-directives src tests scripts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.tests.json",
-    "typecheck:examples": "tsc --noEmit -p tsconfig.examples.json",
+    "typecheck": "npm run build && tsc --noEmit && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.tests.json",
+    "typecheck:examples": "npm run build && tsc --noEmit -p tsconfig.examples.json",
     "pack:local": "npm run build && mkdir -p artifacts && npm pack --ignore-scripts --pack-destination artifacts",
     "publish:dry-run": "npm publish --dry-run",
     "smoke:package": "node scripts/smoke-package.mjs",
     "prepublishOnly": "npm run build",
     "prepare": "npm run build",
     "test": "npm run build && vitest run --configLoader native --no-cache",
-    "test:coverage": "npm run test -- --coverage"
+    "test:coverage": "npm run test -- --coverage && node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration-contract.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

@@ -42,7 +42,7 @@ npm run test:coverage
 npm run build
 npm run smoke:package
 npm run publish:dry-run
-(cd python && uv sync --frozen --extra dev && uv run pytest && uv run python -m build)
+(cd python && uv sync --frozen --extra dev --no-build --no-install-project && uv pip install --no-build-isolation --no-deps -e . && uv run --no-sync pytest && uv run --no-sync python -m build --no-isolation)
 npm run check:distributions
 ```
 

@@ -42,8 +42,9 @@ pip install signalsafe-tree-spec
 Development (this repo uses [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-uv sync --frozen --extra dev
-uv run pytest
+uv sync --frozen --extra dev --no-build --no-install-project
+uv pip install --no-build-isolation --no-deps -e .
+PYTHONPATH=src uv run --no-sync pytest
 ```
 
 ## Distribution name vs import path
@@ -133,11 +134,12 @@ focuses on validation, lint, builder, and patch flows used by backends.
 ## Development
 
 ```bash
-uv sync --frozen --extra dev
-uv run pytest
-uv run ruff check .
-uv run python -m build
-uv run python scripts/smoke_package.py
+uv sync --frozen --extra dev --no-build --no-install-project
+uv pip install --no-build-isolation --no-deps -e .
+PYTHONPATH=src uv run --no-sync pytest
+uv run --no-sync ruff check .
+uv run --no-sync python -m build --no-isolation
+uv run --no-sync python scripts/smoke_package.py
 ```
 
 ## Security
@@ -164,7 +166,7 @@ No compatibility alias is provided.
 
 Runtime code and the packaged version/typing markers live in
 `src/tree_spec/`. Tests, developer scripts and release metadata
-remain outside `src/`. Run `uv sync --frozen --extra dev` before local checks;
+remain outside `src/`. Run `uv sync --frozen --extra dev --no-build --no-install-project` before local checks;
 tests use the installed editable package rather than adding `src` to `PYTHONPATH`.
 Wheel and source archives are built into `dist/`.
 

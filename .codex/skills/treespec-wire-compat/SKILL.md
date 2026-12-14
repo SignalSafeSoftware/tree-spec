@@ -17,7 +17,7 @@ metadata:
 4. Add a fixture per rule: `tree-spec/typescript/tests/fixtures` and `tree-spec/python/tests/fixtures`, exercised by `parity-fixtures.test.ts` and `test_parity_fixtures.py`.
 5. Keep issue fields stable: `code`, `path` (starting `"tree_spec"`), `message`, `node_id`, `choice_id`, severity. New codes are additive; renaming or removing a code is a breaking change for every host.
 6. Check hosts that map codes: grep the host for each code string and extend its mapping and contracts in the same plan. Hosts that cannot upgrade yet must keep a documented shim, listed in the change's follow-up notes.
-7. Run each package's gates (`npm run typecheck && npm run lint && npm run test:coverage && npm run smoke:package`; `uv run pytest`). Coverage stays at 100%.
+7. Run each package's gates (`npm run typecheck && npm run lint && npm run test:coverage && npm run smoke:package`; `uv run --no-sync pytest` after the frozen, non-isolated setup in `python/AGENTS.md`). Coverage stays at 100%.
 
 ## Avoid
 

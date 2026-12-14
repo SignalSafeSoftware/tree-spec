@@ -48,7 +48,7 @@ def main() -> None:
     if dist_dir.exists():
         shutil.rmtree(dist_dir)
 
-    run([sys.executable, "-m", "build"])
+    run([sys.executable, "-m", "build", "--no-isolation"])
     wheels = sorted(dist_dir.glob("*.whl"))
     if not wheels:
         raise SystemExit("smoke_package: no wheel produced")
@@ -62,7 +62,10 @@ def main() -> None:
     try:
         run([sys.executable, "-m", "venv", str(venv_dir)])
         pip = venv_dir / "bin" / "pip"
-        run([str(pip), "install", str(wheel)])
+        requirements = venv_dir / "runtime-requirements.txt"
+        run(["uv", "export", "--frozen", "--no-dev", "--no-emit-project", "--output-file", str(requirements)])
+        run([str(pip), "install", "--require-hashes", "--only-binary=:all:", "--no-deps", "-r", str(requirements)])
+        run([str(pip), "install", "--no-deps", str(wheel)])
 
         executable = venv_dir / "bin" / "python"
         check = (
