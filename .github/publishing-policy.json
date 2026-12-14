@@ -1,0 +1,49 @@
+{
+    "schemaVersion": 1,
+    "repository": "SignalSafeSoftware/tree-spec",
+    "publishers": [
+        {
+            "registry": "npm",
+            "package": "@signalsafe/tree-spec",
+            "owner": "SignalSafeSoftware",
+            "repository": "tree-spec",
+            "workflow": "ci.yml",
+            "environment": null,
+            "permissions": ["createPackage", "createStagedPackage"]
+        },
+        {
+            "registry": "pypi",
+            "package": "signalsafe-tree-spec",
+            "owner": "SignalSafeSoftware",
+            "repository": "tree-spec",
+            "workflow": "ci.yml",
+            "environment": "pypi",
+            "permissions": ["upload"]
+        }
+    ],
+    "workflowPolicy": {
+        "sourceGateJob": "publishing-policy",
+        "inventoryGateJob": "publishing-inventory",
+        "workflows": ["ci.yml"],
+        "publishers": [
+            {
+                "registry": "npm",
+                "package": "@signalsafe/tree-spec",
+                "manifest": "typescript/package.json",
+                "workflow": "ci.yml",
+                "job": "publish-npm"
+            },
+            {
+                "registry": "pypi",
+                "package": "signalsafe-tree-spec",
+                "manifest": "python/pyproject.toml",
+                "workflow": "ci.yml",
+                "job": "publish-pypi"
+            }
+        ],
+        "completionJobs": {
+            "ci.yml": ["dependency-audit"]
+        },
+        "nonPublishingOidcJobs": {}
+    }
+}
