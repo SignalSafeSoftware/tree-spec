@@ -67,15 +67,28 @@ inside `typescript/`, after building and checking the package.
 
 Update `python/src/tree_spec/VERSION` and `python/CHANGELOG.md`. The Python workflow publishes
 only for `py-v<python/src/tree_spec/VERSION>` or manual CI dispatch on `main` with `publish_pypi` enabled,
-after all required jobs pass. Only `python/dist/` is uploaded to PyPI.
+after all required jobs pass. Only the current Python wheel and sdist built under
+`python/dist/` are eligible for upload.
 
 Configure the PyPI trusted publisher for `signalsafe-tree-spec` with GitHub owner
 `SignalSafeSoftware`, repository `tree-spec`, workflow filename `ci.yml` and
-environment `pypi`. The actual publisher is the top-level `publish-pypi` job;
-the reusable `python.yml` child remains quality-only. The Python publishing job
-receives narrowly scoped `id-token: write`, and the maintained PyPA action uses short-lived OIDC
-credentials and its default attestations. No `PYPI_API_TOKEN` publishing secret
-or credential precheck is required.
+environment `pypi`. The reusable `python.yml` child remains quality-only.
+After the combined gate, the read-only `build-pypi` job verifies its checkout
+revision and release tag, builds with the frozen tools, runs Twine and stages only
+one regular wheel and one regular sdist with the expected package name/version.
+It uploads those two files as an immutable artifact bound to this workflow run.
+
+The direct `publish-pypi` job receives narrowly scoped `id-token: write` and the
+`pypi` environment. It downloads only the producer's artifact ID into `release/`
+with digest mismatches treated as errors, then invokes the pinned PyPA action.
+A missing artifact ID fails closed; it cannot select all workflow artifacts.
+No project checkout, dependency installation or build runs with the publishing
+permission. PyPA uses short-lived OIDC credentials and its default attestations;
+no `PYPI_API_TOKEN` publishing secret or credential precheck is required.
+
+The artifact name includes the source SHA and workflow attempt, so a full workflow
+rerun creates a distinct immutable artifact. A publisher-only retry reuses the
+original checked producer ID rather than discovering artifacts by name.
 
 Workflow configuration and the registry trusted-publisher connection are separate.
 Verify the exact registry connection before an authorized release, then record the
@@ -110,9 +123,10 @@ and `publish_pypi` flags (default false); `ts-v*` selects npm and `py-v*` select
 PyPI. Existing exact tag/version checks remain. Publisher failures remain visible
 independently; check registries before retrying a partial release.
 
-The PyPI publisher retains the `pypi` environment, `python/` command working
-directory and `python/dist/` upload path while using its own OIDC trusted-publisher
-connection. npm uses its separate OIDC connection from `typescript/`; both
+The PyPI build retains the `python/` command working directory and `python/dist/`
+output boundary. Its separate publisher retains the `pypi` environment and uploads
+only the checked artifact contents from `release/` using its own OIDC connection.
+npm uses its separate OIDC connection from `typescript/`; both
 connections identify the owning `ci.yml` workflow. The former token-based
 publishing configuration is historical. Neither authentication migration
 authorizes a release; no tags or publication are part of this CI migration.

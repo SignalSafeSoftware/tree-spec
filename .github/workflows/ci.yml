@@ -235,8 +235,8 @@ jobs:
               run: npm publish --access public --ignore-scripts
               working-directory: typescript
 
-    publish-pypi:
-        name: Publish PyPI
+    build-pypi:
+        name: Build PyPI release
         needs: [typescript, python, combined-scan]
         if: |
             !cancelled() &&
@@ -249,13 +249,16 @@ jobs:
         timeout-minutes: 20
         permissions:
             contents: read
-            id-token: write
-        environment: pypi
+        outputs:
+            artifact-id: ${{ steps.release.outputs.artifact-id }}
         defaults:
             run:
                 working-directory: python
         steps:
             - uses: actions/checkout@v7
+
+            - name: Verify checked-out release revision
+              run: test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_SHA^{commit}")"
 
             - uses: actions/setup-python@v7
               with:
@@ -278,7 +281,36 @@ jobs:
                   .venv/bin/python -m build --no-isolation
                   .venv/bin/twine check dist/*
 
+            - name: Stage the expected release distributions
+              run: .venv/bin/python ../scripts/ci_quality.py pypi-artifacts
+
+            - name: Preserve the checked release distributions
+              id: release
+              uses: actions/upload-artifact@v7
+              with:
+                  name: pypi-release-${{ github.sha }}-${{ github.run_attempt }}
+                  path: artifacts/pypi-release/
+                  if-no-files-found: error
+
+    publish-pypi:
+        name: Publish PyPI
+        needs: [build-pypi]
+        if: ${{ !cancelled() && needs.build-pypi.result == 'success' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+            id-token: write
+        environment: pypi
+        steps:
+            - name: Download the checked release distributions
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  artifact-ids: ${{ needs.build-pypi.outputs.artifact-id || '0' }}
+                  path: release/
+                  digest-mismatch: error
+
             - name: Publish to PyPI
               uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
               with:
-                  packages-dir: python/dist/
+                  packages-dir: release/

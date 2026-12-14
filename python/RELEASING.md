@@ -10,11 +10,21 @@ Python publishes only after both language workflows and the combined quality gat
 
 Configure the PyPI trusted publisher for `signalsafe-tree-spec` with GitHub owner
 `SignalSafeSoftware`, repository `tree-spec`, workflow filename `ci.yml` and
-environment `pypi`. The top-level `publish-pypi` job receives `id-token: write`;
-the reusable Python child only checks and builds the package. The maintained PyPA
-publish action obtains short-lived OIDC credentials and generates its default
-attestations. It uploads only `python/dist/`, without a `PYPI_API_TOKEN` password
-or credential precheck. npm has a separate trusted-publisher connection.
+environment `pypi`. The reusable Python child only runs quality checks.
+The read-only top-level `build-pypi` job preserves the frozen build, Twine and
+release guards, verifies the checked-out revision and stages only the expected
+regular wheel/sdist with matching package name/version from `python/dist/`.
+
+The top-level `publish-pypi` job alone receives Python publishing permission
+`id-token: write` and the `pypi` environment. Its two pinned actions download the
+producer's exact immutable artifact ID into `release/` with digest mismatches
+treated as errors, then upload those distributions using PyPA's short-lived OIDC
+credentials and default attestations. Missing IDs fail closed. No project code,
+dependency installation or build runs in that privileged job, and it needs no
+`PYPI_API_TOKEN` password or credential precheck. npm has a separate connection.
+
+Full workflow reruns use a new SHA/attempt artifact name; publisher-only retries
+reuse the original checked producer ID without selecting artifacts by name.
 
 Verify the exact registry connection before an authorized release, then verify
 the successful upload and downloaded archive hashes. Workflow permission alone
