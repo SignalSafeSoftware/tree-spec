@@ -82,8 +82,8 @@ jobs:
             - name: Audit every locked Python registry version
               run: |
                   python scripts/ci_quality.py audit
-                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --no-deps --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
-                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --no-deps --disable-pip --progress-spinner off -r .codex/skills/sonar-code-audit/requirements.txt
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r "$RUNNER_TEMP/tree-spec-audit.txt"
+                  uv tool run --no-build --from pip-audit==2.10.1 pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r .codex/skills/sonar-code-audit/requirements.txt
 
     combined-scan:
         name: Combined TreeSpec quality gate
