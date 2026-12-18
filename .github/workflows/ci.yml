@@ -119,19 +119,31 @@ jobs:
             - uses: actions/download-artifact@v8
               with:
                   name: coverage-typescript
-                  path: typescript/coverage
+                  path: ${{ runner.temp }}/verified-artifact-1
+                  skip-decompress: true
+            - name: Extract verified artifact into typescript/coverage
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-1/"* typescript/coverage
             - uses: actions/download-artifact@v8
               with:
                   name: coverage-python
-                  path: python
+                  path: ${{ runner.temp }}/verified-artifact-2
+                  skip-decompress: true
+            - name: Extract verified artifact into python
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-2/"* python
             - uses: actions/download-artifact@v8
               with:
                   name: coverage-tooling
-                  path: artifacts/tooling
+                  path: ${{ runner.temp }}/verified-artifact-3
+                  skip-decompress: true
+            - name: Extract verified artifact into artifacts/tooling
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-3/"* artifacts/tooling
             - uses: actions/download-artifact@v8
               with:
                   name: coverage-tooling-js
-                  path: artifacts/tooling-js
+                  path: ${{ runner.temp }}/verified-artifact-4
+                  skip-decompress: true
+            - name: Extract verified artifact into artifacts/tooling-js
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-4/"* artifacts/tooling-js
             - uses: actions/setup-node@v7
               with:
                   node-version: '24'
