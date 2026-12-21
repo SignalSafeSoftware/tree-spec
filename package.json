@@ -8,7 +8,7 @@
     ],
     "scripts": {
         "build": "npm run build --workspace @signalsafe/tree-spec",
-        "lint": "npm run lint --workspace @signalsafe/tree-spec",
+        "lint": "oxlint --deny-warnings --report-unused-disable-directives scripts tests && npm run lint --workspace @signalsafe/tree-spec",
         "typecheck": "npm run typecheck --workspace @signalsafe/tree-spec",
         "typecheck:examples": "npm run typecheck:examples --workspace @signalsafe/tree-spec",
         "test": "npm run test --workspace @signalsafe/tree-spec --",
