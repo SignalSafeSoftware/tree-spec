@@ -198,9 +198,11 @@ def _collect_reachable_nodes(
         if current.type == "node" and current.next is not None and current.next in builder.spec.nodes:
             stack.append(current.next)
         for choice in current.choices:
-            for target in trans_map.get((node_id, choice.id), set()):
-                if target and target != END_NODE_ID and target not in reachable:
-                    stack.append(target)
+            stack.extend(
+                target
+                for target in trans_map.get((node_id, choice.id), ())
+                if target and target != END_NODE_ID and target not in reachable
+            )
     return reachable
 
 
