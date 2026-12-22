@@ -50,7 +50,8 @@ def _automatic_node_issues(builder: TreeSpecBuilder, node_id: str) -> list[TreeS
     ]
 
 
-def _build_node_issues(builder: TreeSpecBuilder) -> list[TreeSpecIssue]:
+def _build_node_issues(builder: TreeSpecBuilder) -> tuple[list[TreeSpecIssue], dict[str, set[str]]]:
+    choice_ids: dict[str, set[str]] = {}
     issues: list[TreeSpecIssue] = []
     for node_id, node in builder.spec.nodes.items():
         node_path = _tree_path("nodes", node_id)
@@ -87,16 +88,21 @@ def _build_node_issues(builder: TreeSpecBuilder) -> list[TreeSpecIssue]:
                     )
                 )
             seen.add(choice.id)
-    return issues
+        choice_ids[node_id] = seen
+    return issues, choice_ids
 
 
-def _build_transition_map(builder: TreeSpecBuilder) -> dict[tuple[str, str], str]:
-    return {(transition.from_[0], transition.from_[1]): transition.to for transition in builder.spec.transitions}
+def _build_transition_map(builder: TreeSpecBuilder) -> dict[tuple[str, str], set[str]]:
+    # Keep every destination for reachability even when the source is invalidly repeated.
+    targets: dict[tuple[str, str], set[str]] = {}
+    for transition in builder.spec.transitions:
+        targets.setdefault((transition.from_[0], transition.from_[1]), set()).add(transition.to)
+    return targets
 
 
 def _find_missing_transition_issues(
     builder: TreeSpecBuilder,
-    trans_map: dict[tuple[str, str], str],
+    trans_map: dict[tuple[str, str], set[str]],
 ) -> list[TreeSpecIssue]:
     issues: list[TreeSpecIssue] = []
     for node_id, node in builder.spec.nodes.items():
@@ -118,6 +124,7 @@ def _find_missing_transition_issues(
 
 def _find_transition_issues(
     builder: TreeSpecBuilder,
+    choice_ids: dict[str, set[str]],
 ) -> list[TreeSpecIssue]:
     issues: list[TreeSpecIssue] = []
     seen: set[tuple[str, str]] = set()
@@ -137,8 +144,7 @@ def _find_transition_issues(
                 )
             )
         seen.add(key)
-        node = builder.spec.nodes.get(from_node)
-        if node is None:
+        if from_node not in choice_ids:
             issues.append(
                 TreeSpecIssue(
                     level="error",
@@ -149,7 +155,7 @@ def _find_transition_issues(
                     path=(*path, "from", 0),
                 )
             )
-        elif not any(choice.id == choice_id for choice in node.choices):
+        elif choice_id not in choice_ids[from_node]:
             issues.append(
                 TreeSpecIssue(
                     level="error",
@@ -177,7 +183,7 @@ def _find_transition_issues(
 
 def _collect_reachable_nodes(
     builder: TreeSpecBuilder,
-    trans_map: dict[tuple[str, str], str],
+    trans_map: dict[tuple[str, str], set[str]],
 ) -> set[str]:
     reachable: set[str] = set()
     stack: list[str] = [builder.get_start_node_id()]
@@ -192,10 +198,9 @@ def _collect_reachable_nodes(
         if current.type == "node" and current.next is not None and current.next in builder.spec.nodes:
             stack.append(current.next)
         for choice in current.choices:
-            next_node = trans_map.get((node_id, choice.id))
-            if not next_node or next_node == END_NODE_ID or next_node in reachable:
-                continue
-            stack.append(next_node)
+            for target in trans_map.get((node_id, choice.id), set()):
+                if target and target != END_NODE_ID and target not in reachable:
+                    stack.append(target)
     return reachable
 
 
@@ -220,14 +225,13 @@ def _find_unreachable_node_issues(
 def _find_no_terminal_path_issues(
     builder: TreeSpecBuilder,
     reachable: set[str],
-    trans_map: dict[tuple[str, str], str],
+    trans_map: dict[tuple[str, str], set[str]],
 ) -> list[TreeSpecIssue]:
     reverse: dict[str, set[str]] = {}
-    for (from_node, _choice_id), to_node in trans_map.items():
-        if to_node == END_NODE_ID:
-            reverse.setdefault(END_NODE_ID, set()).add(from_node)
-        elif to_node in builder.spec.nodes:
-            reverse.setdefault(to_node, set()).add(from_node)
+    for (from_node, _choice_id), targets in trans_map.items():
+        for target in targets:
+            if target == END_NODE_ID or target in builder.spec.nodes:
+                reverse.setdefault(target, set()).add(from_node)
 
     for node_id, node in builder.spec.nodes.items():
         if node.type == "node" and node.next is not None and node.next in builder.spec.nodes:
@@ -283,8 +287,9 @@ def lint_tree_spec(builder: TreeSpecBuilder) -> List[TreeSpecIssue]:
             )
         )
 
-    issues.extend(_build_node_issues(builder))
-    issues.extend(_find_transition_issues(builder))
+    node_issues, choice_ids = _build_node_issues(builder)
+    issues.extend(node_issues)
+    issues.extend(_find_transition_issues(builder, choice_ids))
     issues.extend(_find_missing_transition_issues(builder, trans_map))
     issues.extend(_find_unreachable_node_issues(builder, reachable))
     issues.extend(_find_no_terminal_path_issues(builder, reachable, trans_map))

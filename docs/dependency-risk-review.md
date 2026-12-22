@@ -1,6 +1,6 @@
 # Dependency risk review
 
-Reviewed on 2026-12-13 for `@signalsafe/tree-spec` and
+Reviewed on 2026-12-13, with a PyYAML update on 2026-12-22, for `@signalsafe/tree-spec` and
 `signalsafe-tree-spec` 0.4.7.
 
 ## Security patch
@@ -16,11 +16,11 @@ See the [patched release](https://pypi.org/project/docutils/0.23.1/) and
 
 | Finding | Evidence and decision |
 | --- | --- |
-| PyYAML 6.0.4, CVE-2026-142207 | PyPI and Sonar report no patched release. The only locked parent is Bandit, in the optional `dev` extra. CI invokes `bandit -r src scripts -q` without a YAML configuration. Bandit's default configuration path does not call `yaml.safe_load`; that call is gated on an explicit non-TOML configuration file. TreeSpec's runtime and scripts contain no YAML-loading calls. Review as Safe for this usage. |
+| PyYAML 6.0.4, CVE-2026-142207 | The previous review covered Bandit in the optional development extra. The lock now uses [PyYAML 6.0.5](https://pypi.org/project/PyYAML/6.0.5/). Verify the updated inventory independently of the historical Safe decision. |
 | picomatch 4.0.7, CVE-2026-138148 | The npm registry has no newer release. The dependency is brought in by Vite, Vitest and tinyglobby for development. TreeSpec has no runtime npm dependencies or picomatch imports. Its runtime APIs do not use glob deny patterns to authorize file access or disclose resources. Development discovery patterns are repository configuration. Review as Safe for this usage. |
 | picomatch 4.0.7, CVE-2026-112366 | [GitHub withdrew GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) on 2026-11-18 because it is not a security issue. Review as Safe on that basis. |
 
-The Python wheel's non-extra runtime requirement is only `pydantic>=2.11.3,<3`.
+The Python wheel's non-extra runtime requirement is only `pydantic>=2.14.2,<3`.
 The production npm dependency graph contains only the TreeSpec workspace.
 Package checks verify that development dependencies are not bundled into the
 published artifacts. Sonar labels PyYAML as runtime from `python/uv.lock`, but

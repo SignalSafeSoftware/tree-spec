@@ -135,3 +135,14 @@ def test_missing_inherited_name_is_not_a_declared_node():
     codes = [issue.code for issue in issues]
     assert "start_node_not_found" in codes
     assert "transition_target_not_found" in codes
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_duplicate_source_keeps_terminal_path(reverse: bool) -> None:
+    raw = load_fixture("invalid-duplicate-transition-loop.json")
+    if reverse:
+        raw["transitions"].reverse()
+    issues = lint_tree_spec(TreeSpecBuilder.from_raw(raw))
+    assert [(i.severity, i.code, i.path, i.node_id, i.choice_id) for i in issues] == [
+        ("error", "duplicate_transition_source", ("tree_spec", "transitions", 1, "from"), "s", "go")
+    ]
