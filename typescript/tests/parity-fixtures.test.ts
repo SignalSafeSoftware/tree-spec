@@ -141,6 +141,19 @@ describe("TreeSpec graph parity (Python lint_tree_spec; TS lintTreeSpecGraph)", 
         expect(lintTreeSpecGraph(raw).map((issue) => issue.code)).toContain("duplicate_transition_source");
     });
 
+    it.each([false, true])("keeps the terminal path for duplicate sources (reverse=%s)", (reverse) => {
+        const raw = loadFixture("invalid-duplicate-transition-loop.json");
+        const transitions = reverse ? [...raw.transitions].reverse() : raw.transitions;
+        expect(lintTreeSpecGraph({ ...raw, transitions })).toEqual([{
+            severity: "error",
+            code: "duplicate_transition_source",
+            path: ["tree_spec", "transitions", 1, "from"],
+            node_id: "s",
+            choice_id: "go",
+            message: 'Choice "go" on node "s" has more than one transition.',
+        }]);
+    });
+
     it("does not reject non-END outcome yet (Python parse error)", () => {
         const raw = loadFixture("invalid-non-end-outcome.json");
         expect(lintTreeSpecWire(raw)).toHaveLength(0);
