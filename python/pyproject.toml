@@ -69,6 +69,7 @@ fail_under = 100
 show_missing = true
 
 [tool.uv]
+exclude-newer = "7 days"
 package = true
 
 [tool.ruff]

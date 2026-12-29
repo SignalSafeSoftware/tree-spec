@@ -2,7 +2,7 @@
 
 ## Wire contract
 
-`signalsafe-tree-spec` is the Python half of the TreeSpec wire contract; `@signalsafe/tree-spec` (`../typescript`) is the TypeScript half. Keep issue codes, issue `path` values, normalization (`options` -> `choices`, `__END__` -> `END`) and the cross-language `severity` naming identical. Add a fixture to `tests/fixtures` for every new rule and mirror it in the TypeScript package. Follow `../.codex/skills/treespec-wire-compat/SKILL.md`.
+`signalsafe-tree-spec` is the Python half of the TreeSpec wire contract; `@signalsafe/tree-spec` (`../typescript`) is the TypeScript half. Keep issue codes, issue `path` values, normalization (`options` -> `choices`, `__END__` -> `END`) and the cross-language `severity` naming identical. Add a fixture to `tests/fixtures` for every new rule and mirror it in the TypeScript package. Follow `$treespec-wire-compat`.
 
 - The distribution name is `signalsafe-tree-spec`; the import path is `tree_spec` (source lives in `src/tree_spec/`). Do not rename either without a coordinated migration of every consumer.
 - Lint returns issues with `path`; hosts translate them to their own envelopes. Do not add host-specific codes or product rules here.
@@ -14,4 +14,4 @@ Run `uv sync --extra dev`, `uv run pytest` (coverage must stay at 100%) and `uv 
 
 ## Releases
 
-Version lives in `src/tree_spec/VERSION`; update `CHANGELOG.md` in the same change. Follow `../.codex/skills/ecosystem-release/SKILL.md`. Never tag, publish or push without explicit user approval.
+Version lives in `src/tree_spec/VERSION`; update `CHANGELOG.md` in the same change. Follow `$ecosystem-release`. Never tag, publish or push without explicit user approval.

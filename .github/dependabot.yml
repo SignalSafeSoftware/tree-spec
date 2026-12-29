@@ -2,11 +2,15 @@ version: 2
 updates:
   # GitHub Actions scans all workflow files from the repository root.
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
   # Yarn workspaces: root yarn.lock owns the typescript/package.json dependencies.
   - package-ecosystem: "npm"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
@@ -18,6 +22,8 @@ updates:
           - "vite"
   # Python's independent manifest and lockfile live under python/.
   - package-ecosystem: "uv"
+    cooldown:
+      default-days: 7
     directory: "/python"
     schedule:
       interval: "weekly"
