@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "repository": "SignalSafeSoftware/tree-spec",
-    "observedAt": "2026-12-22T03:14:00Z",
+    "observedAt": "2026-12-30T16:29:00Z",
     "source": "authenticated-registry-management-ui",
     "observer": "Codex review of authenticated maintainer UI",
     "complete": true,
@@ -14,7 +14,7 @@
             "workflow": "ci.yml",
             "environment": null,
             "permissions": ["createStagedPackage", "createPackage"],
-            "evidence": "https://www.npmjs.com/package/@signalsafe/tree-spec/access\n@signalsafe/tree-spec\nTrusted Publisher\nSignalSafeSoftware/tree-spec ci.yml Permissions: npm publish, npm stage publish\nStatus: Valid"
+            "evidence": "https://www.npmjs.com/package/@signalsafe/tree-spec/access\n@signalsafe/tree-spec\nTrusted Publisher\nSignalSafeSoftware/tree-spec ci.yml Permissions: npm publish, npm stage publish\nStatus: Valid\nEnvironment name: (empty)\nAllow npm publish: checked\nAllow npm dist-tag: unchecked"
         },
         {
             "registry": "pypi",
@@ -25,7 +25,7 @@
             "environment": "pypi",
             "permissions": ["upload"],
             "id": "a9182d1a-b208-4c26-8847-d0e9708f923a",
-            "evidence": "https://pypi.org/manage/project/signalsafe-tree-spec/settings/publishing/\nManage current publishers\nOpenID Connect publishers associated with signalsafe-tree-spec\nGitHub\nRepository: SignalSafeSoftware/tree-spec\nWorkflow: ci.yml Environment name: pypi"
+            "evidence": "https://pypi.org/manage/project/signalsafe-tree-spec/settings/publishing/\nManage current publishers\nOpenID Connect publishers associated with signalsafe-tree-spec\nPublisher Details\nGitHub\nRepository: SignalSafeSoftware/tree-spec\nWorkflow: ci.yml\nEnvironment name: pypi"
         }
     ]
 }
